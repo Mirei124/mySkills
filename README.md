@@ -6,6 +6,7 @@ Reusable agent skills and their maintenance resources.
 |---|---|---|
 | [hypha-governance](skills/hypha-governance/SKILL.md) | Local task, knowledge and saved-context management with an offline graph view. Python 3.10+. | [Guide, tests and frontend](maintenance/hypha-governance/README.md) |
 | [dibufusion-api](skills/dibufusion-api/SKILL.md) | Direct API access to the internal DibuFusion console. Python 3; authorized console access required. | [Tests and verification](maintenance/dibufusion-api/README.md) |
+| [crater-skill](skills/crater-skill/SKILL.md) | Direct REST API control of a Crater GPU cluster: jobs, logs, quotas, images, datasets and node/GPU inventory. Python 3.8+; platform token required. | [Offline tests and live verification](maintenance/crater-skill/README.md) |
 | [wayfire-computer-use](skills/wayfire-computer-use/SKILL.md) | Visual control of Wayfire applications through Portal/PipeWire and virtual input. Linux; Rust build required initially. | [Build and regressions](maintenance/wayfire-computer-use/README.md) |
 | [research-hypothesis-loop](skills/deprecated/research-hypothesis-loop/SKILL.md) | Deprecated research hypothesis workflow, retained for explicit use. | [Evaluations](maintenance/research-hypothesis-loop/README.md) |
 

@@ -6,6 +6,7 @@
 |---|---|
 | hypha-governance | [CLI guide and tests](hypha-governance/README.md), [frontend](hypha-governance/frontend/README.md), [evaluations](hypha-governance/evals/README.md), [design documents](hypha-governance/design_docs/) |
 | dibufusion-api | [Offline tests and API evidence](dibufusion-api/README.md) |
+| crater-skill | [Offline tests and live verification](crater-skill/README.md) |
 | wayfire-computer-use | [Build, regressions and history](wayfire-computer-use/README.md) |
 | research-hypothesis-loop (deprecated) | [Evaluations](research-hypothesis-loop/README.md) |
 
