@@ -1,6 +1,6 @@
 # MCP stdio adapter
 
-Build the Rust executable with `./build.sh` in the installed skill directory. Configure the MCP host to launch the following stdio server, replacing the example path with the absolute installed path. The host process needs the same Wayfire, Portal, PipeWire and session-bus environment as the CLI.
+The installer includes the Rust executable. For a source-only copy, run `./build.sh` first. Configure the MCP host to launch the following stdio server, replacing the example path with the absolute installed path. The host process needs the same Wayfire, Portal, PipeWire and session-bus environment as the CLI.
 
 ```json
 {

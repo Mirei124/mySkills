@@ -14,20 +14,14 @@ Reusable agent skills and their maintenance resources.
 
 Install the entire selected skill directory, preserving its supporting files. Skill managers such as `npx skills` should use the corresponding directory under `skills/`. Deprecated skills remain under `skills/deprecated/`.
 
-For a manual installation, copy a skill into your agent's skill directory, for example:
+For Wayfire, install the [build dependencies](skills/wayfire-computer-use/references/usage.md#dependencies) on the target Linux machine. From the repository root, run:
 
 ```bash
-mkdir -p ~/.agents/skills
-cp -a skills/wayfire-computer-use ~/.agents/skills/
+./skills/wayfire-computer-use/install.sh
+~/.agents/skills/wayfire-computer-use/target/release/wayfire-computer-use doctor
 ```
 
-Wayfire includes its Rust source and lockfile. On the target Linux machine, install the [build dependencies](skills/wayfire-computer-use/references/usage.md#dependencies), then run:
-
-```bash
-cd ~/.agents/skills/wayfire-computer-use
-./build.sh
-./target/release/wayfire-computer-use doctor
-```
+Rerun the installer after source updates. It builds the release executable and copies it with the skill instructions, MCP adapter, source and build scripts. Other Cargo artifacts stay in the build directory.
 
 The compiled executable and `target/` are not committed. Rust/C tooling is needed for compilation; normal runtime uses the binary and system libraries, with no Python dependency. Rebuild explicitly after source updates. Hypha and DibuFusion run their bundled Python scripts; Hypha's generated HTML requires no Node.js at runtime.
 

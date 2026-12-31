@@ -1,6 +1,10 @@
 # Rust runtime usage
 
-From the skill directory, build once:
+Run `./install.sh` from the skill directory to build and install into
+`~/.agents/skills/wayfire-computer-use/`. Rerun it from the source copy to
+update the installation. The optional Wayfire plugin is built separately.
+
+To run directly from a source copy, build once:
 
 ```bash
 ./build.sh
