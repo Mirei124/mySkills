@@ -63,6 +63,12 @@ pub async fn doctor() -> Result<Value> {
     } else {
         json!({"reachable":false,"error":"RUNTIME_UNAVAILABLE"})
     };
+    report["input_activity_supported"] = json!(match crate::desktop::Compositor::connect() {
+        Ok(compositor) => crate::toplevel::input_activity(compositor.pid)
+            .await
+            .is_ok(),
+        Err(_) => false,
+    });
     report["locked_hint"] = json!(locked_hint().await);
     Ok(report)
 }

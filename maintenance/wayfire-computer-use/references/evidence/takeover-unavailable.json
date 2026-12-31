@@ -1,0 +1,8 @@
+{
+  "unsupported_start": {
+    "action_executed": false,
+    "code": "INPUT_ACTIVITY_UNAVAILABLE: WAYFIRE_IPC_ERROR: \"No such method found!\"",
+    "selector_click_may_have_executed": false,
+    "status": "error"
+  }
+}

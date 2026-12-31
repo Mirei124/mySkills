@@ -1,12 +1,57 @@
 use crate::{
-    action::{Action, Button, Point},
+    action::{self, Action, Button, KeyboardStep, Point},
     desktop::Input,
 };
 use anyhow::{Result, bail, ensure};
+use serde_json::{Value, json};
 use std::{
-    sync::atomic::{AtomicBool, Ordering},
+    cell::Cell,
     time::{Duration, Instant},
 };
+
+const DEADLINE: Duration = Duration::from_secs(30);
+const KEY_SETTLE: Duration = Duration::from_millis(50);
+
+pub(crate) fn text_preflight(text: &str) -> Value {
+    let native = action::validate_type_payload(text, false).and_then(|()| {
+        text.chars().try_fold(Duration::ZERO, |delay, value| {
+            let character_delay = match character(value)? {
+                Character::Key(..) => KEY_SETTLE * 2,
+                Character::Unicode(..) => crate::desktop::UNICODE_SETTLE * 3,
+            };
+            Ok(delay + character_delay)
+        })
+    });
+    let clipboard = action::validate_type_payload(text, true);
+    let within_deadline = native.as_ref().is_ok_and(|delay| delay < &DEADLINE);
+    let recommended_mode = if within_deadline {
+        "native"
+    } else if clipboard.is_ok() {
+        "clipboard_if_authorized"
+    } else {
+        "payload_too_large"
+    };
+    json!({
+        "status":"ok", "sends_input":false,
+        "code_points":text.chars().count(), "utf8_bytes":text.len(),
+        "native":{
+            "eligible":native.is_ok(),
+            "failure":native.as_ref().err().map(ToString::to_string),
+            "scheduled_delay_ms":native.as_ref().ok().map(Duration::as_millis),
+            "deadline_ms":DEADLINE.as_millis(),
+            "delay_within_deadline":within_deadline,
+            "max_code_points":action::MAX_NATIVE_TEXT,
+        },
+        "clipboard":{
+            "eligible_payload":clipboard.is_ok(),
+            "failure":clipboard.as_ref().err().map(ToString::to_string),
+            "requires_authorization":true,
+            "max_code_points":action::MAX_CLIPBOARD_TEXT,
+            "max_utf8_bytes":action::MAX_CLIPBOARD_BYTES,
+        },
+        "recommended_mode":recommended_mode,
+    })
+}
 
 pub fn key(name: &str) -> Result<(u32, u32)> {
     let name = name.to_ascii_uppercase();
@@ -59,6 +104,43 @@ pub fn key(name: &str) -> Result<(u32, u32)> {
     };
     Ok(pair)
 }
+pub(crate) fn sequence_chord(names: &[String]) -> Result<Vec<(u32, u32)>> {
+    ensure!((1..=3).contains(&names.len()), "UNSAFE_SEQUENCE_CHORD");
+    let keys = names
+        .iter()
+        .map(|name| key(name))
+        .collect::<Result<Vec<_>>>()?;
+    let (&(code, mask), modifiers) = keys.split_last().unwrap();
+    ensure!(mask == 0, "UNSAFE_SEQUENCE_CHORD");
+    let mut seen = 0;
+    for &(_, modifier) in modifiers {
+        ensure!(
+            matches!(modifier, 1 | 4) && seen & modifier == 0,
+            "UNSAFE_SEQUENCE_CHORD"
+        );
+        seen |= modifier;
+    }
+    let movement = matches!(code, 102..=109);
+    let text_or_tab = matches!(code, 2..=11 | 15..=25 | 30..=38 | 44..=50 | 57);
+    let select_all = seen == 4 && code == 30;
+    ensure!(
+        movement || (seen & 4 == 0 && text_or_tab) || select_all,
+        "UNSAFE_SEQUENCE_CHORD"
+    );
+    Ok(keys)
+}
+
+fn chord(input: &mut Input, keys: &[(u32, u32)], check: &dyn Fn() -> Result<()>) -> Result<()> {
+    let mut mask = 0;
+    for &(code, modifier) in keys {
+        check()?;
+        input.key(code, true)?;
+        mask |= modifier;
+        input.modifiers(mask)?;
+    }
+    Ok(())
+}
+
 #[derive(Debug, PartialEq)]
 enum Character {
     Key(u32, u32),
@@ -90,12 +172,12 @@ fn character(c: char) -> Result<Character> {
     ensure!(!c.is_control(), "UNSUPPORTED_UNICODE");
     Ok(Character::Unicode(c))
 }
-fn active(cancel: &AtomicBool, deadline: Instant) -> Result<()> {
-    ensure!(!cancel.load(Ordering::Acquire), "ACTION_CANCELLED");
+fn active(cancel: &dyn Fn() -> Result<()>, deadline: Instant) -> Result<()> {
+    cancel()?;
     ensure!(Instant::now() < deadline, "ACTION_TIMEOUT");
     Ok(())
 }
-fn sleep(duration: Duration, cancel: &AtomicBool, deadline: Instant) -> Result<()> {
+fn sleep(duration: Duration, cancel: &dyn Fn() -> Result<()>, deadline: Instant) -> Result<()> {
     let end = Instant::now() + duration;
     while Instant::now() < end {
         active(cancel, deadline)?;
@@ -103,7 +185,7 @@ fn sleep(duration: Duration, cancel: &AtomicBool, deadline: Instant) -> Result<(
     }
     Ok(())
 }
-fn set_clipboard(text: &str, cancel: &AtomicBool, deadline: Instant) -> Result<()> {
+fn set_clipboard(text: &str, cancel: &dyn Fn() -> Result<()>, deadline: Instant) -> Result<()> {
     use wl_clipboard_rs::{
         copy::{MimeSource, MimeType, Options, Source},
         paste,
@@ -136,22 +218,22 @@ fn set_clipboard(text: &str, cancel: &AtomicBool, deadline: Instant) -> Result<(
     }
 }
 
+pub(crate) struct Checks<'a> {
+    pub cancel: &'a dyn Fn() -> Result<()>,
+    pub keyboard: &'a dyn Fn(bool) -> Result<()>,
+    pub pointer: &'a dyn Fn(&Point, bool, bool) -> Result<()>,
+    pub completed_steps: &'a Cell<usize>,
+}
+
 pub fn execute(
     input: &mut Input,
     action: &Action,
     width: u32,
     height: u32,
-    cancel: &AtomicBool,
+    checks: Checks<'_>,
 ) -> Result<()> {
     action.validate()?;
-    let points = match action {
-        Action::Move { x, y, .. }
-        | Action::Click { x, y, .. }
-        | Action::DoubleClick { x, y, .. }
-        | Action::Scroll { x, y, .. } => vec![Point { x: *x, y: *y }],
-        Action::Drag { path, .. } => path.clone(),
-        _ => vec![],
-    };
+    let points = action.points();
     for point in &points {
         ensure!(
             point.x >= 0
@@ -175,19 +257,60 @@ pub fn execute(
         } => text.chars().map(character).collect::<Result<Vec<_>>>()?,
         _ => vec![],
     };
-    let deadline = Instant::now() + Duration::from_secs(30);
+    let deadline = Instant::now() + DEADLINE;
+    let cancel = checks.cancel;
     let result = (|| {
-        active(cancel, deadline)?;
-        let mut mask = 0;
-        for (code, modifier) in keys {
+        let check_target = |may_send| {
             active(cancel, deadline)?;
-            input.key(code, true)?;
-            mask |= modifier;
-            input.modifiers(mask)?;
+            (checks.keyboard)(may_send)?;
+            active(cancel, deadline)
+        };
+        let check = || check_target(true);
+        let pointer = |point: &Point, at_cursor, may_send| {
+            active(cancel, deadline)?;
+            (checks.pointer)(point, at_cursor, may_send)?;
+            active(cancel, deadline)
+        };
+        if let Some(point) = points.first() {
+            pointer(point, false, false)?;
         }
+        chord(input, &keys, &check)?;
         match action {
-            Action::WaitStable { .. } => bail!("CAPTURE_ACTION_REQUIRES_OWNER"),
+            Action::WaitStable { .. }
+            | Action::ObserveWindow { .. }
+            | Action::ObserveView { .. }
+            | Action::Guide { .. }
+            | Action::WaitFor { .. }
+            | Action::ClickElement { .. } => {
+                bail!("ACTION_REQUIRES_OWNER")
+            }
             Action::Screenshot {} | Action::Keypress { .. } => {}
+            Action::KeySequence { steps } => {
+                for step in steps {
+                    check_target(false)?;
+                    match step {
+                        KeyboardStep::Keypress { keys } => {
+                            chord(input, &sequence_chord(keys)?, &check)?;
+                            input.release()?;
+                            sleep(Duration::from_millis(50), cancel, deadline)?;
+                        }
+                        KeyboardStep::Wait { duration_ms } => {
+                            let end = Instant::now() + Duration::from_millis(*duration_ms);
+                            while Instant::now() < end {
+                                sleep(
+                                    end.saturating_duration_since(Instant::now())
+                                        .min(Duration::from_millis(50)),
+                                    cancel,
+                                    deadline,
+                                )?;
+                                check_target(false)?;
+                            }
+                        }
+                    }
+                    checks.completed_steps.set(checks.completed_steps.get() + 1);
+                }
+                check_target(false)?;
+            }
             Action::Wait { duration_ms } => {
                 sleep(Duration::from_millis(*duration_ms), cancel, deadline)?
             }
@@ -204,13 +327,15 @@ pub fn execute(
                         .contains_key("zwlr_data_control_manager_v1"),
                     "CLIPBOARD_UNAVAILABLE"
                 );
+                check()?;
                 set_clipboard(text, cancel, deadline)?;
-                active(cancel, deadline)?;
+                check()?;
                 input.key(29, true)?;
                 if *shift_paste {
                     input.key(42, true)?;
                 }
                 input.modifiers(if *shift_paste { 5 } else { 4 })?;
+                check()?;
                 input.key(47, true)?;
                 input.key(47, false)?;
                 sleep(Duration::from_millis(50), cancel, deadline)?;
@@ -219,23 +344,25 @@ pub fn execute(
                 for c in chars {
                     active(cancel, deadline)?;
                     match c {
-                        Character::Unicode(c) => input.unicode(c)?,
+                        Character::Unicode(c) => input.unicode(c, check)?,
                         Character::Key(code, mask) => {
                             // Activate this keyboard before setting Shift. A
                             // compositor can switch keyboards on the first key
                             // event and replace modifiers sent before that event.
+                            check()?;
                             if mask != 0 {
                                 input.key(42, true)?;
                             }
                             input.modifiers(mask)?;
-                            sleep(Duration::from_millis(50), cancel, deadline)?;
+                            sleep(KEY_SETTLE, cancel, deadline)?;
+                            check()?;
                             input.key(code, true)?;
                             input.key(code, false)?;
                             // A Wayland roundtrip acknowledges the compositor,
                             // not an input-method relay or the focused client.
                             // Keep this character's modifiers stable while it
                             // is delivered before beginning the next character.
-                            sleep(Duration::from_millis(50), cancel, deadline)?;
+                            sleep(KEY_SETTLE, cancel, deadline)?;
                             if mask != 0 {
                                 input.key(42, false)?;
                             }
@@ -245,16 +372,22 @@ pub fn execute(
                 }
             }
             Action::Drag { path, .. } => {
+                pointer(&path[0], false, true)?;
                 input.motion(path[0].x as u32, path[0].y as u32, width, height)?;
+                pointer(&path[0], true, true)?;
                 input.button(272, true)?;
                 for point in &path[1..] {
-                    active(cancel, deadline)?;
+                    pointer(point, false, true)?;
                     input.motion(point.x as u32, point.y as u32, width, height)?;
                     sleep(Duration::from_millis(10), cancel, deadline)?;
                 }
                 input.button(272, false)?;
             }
             _ => {
+                if matches!(action, Action::Click { .. }) {
+                    check()?;
+                }
+                pointer(&points[0], false, true)?;
                 input.motion(points[0].x as u32, points[0].y as u32, width, height)?;
                 match action {
                     Action::Click { button, .. } => {
@@ -265,12 +398,14 @@ pub fn execute(
                             Button::Back => 275,
                             Button::Forward => 276,
                         };
+                        check()?;
+                        pointer(&points[0], true, true)?;
                         input.button(code, true)?;
                         input.button(code, false)?;
                     }
                     Action::DoubleClick { .. } => {
                         for _ in 0..2 {
-                            active(cancel, deadline)?;
+                            pointer(&points[0], true, true)?;
                             input.button(272, true)?;
                             input.button(272, false)?;
                             sleep(Duration::from_millis(60), cancel, deadline)?;
@@ -279,6 +414,7 @@ pub fn execute(
                     Action::Scroll {
                         scroll_x, scroll_y, ..
                     } => {
+                        pointer(&points[0], true, true)?;
                         if *scroll_y != 0 {
                             input.axis(false, *scroll_y as f64 / 10.)?;
                         }

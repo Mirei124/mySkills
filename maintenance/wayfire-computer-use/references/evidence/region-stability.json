@@ -1,0 +1,193 @@
+{
+  "outside_motion_cli": {
+    "action_executed": false,
+    "focused_target": {
+      "id": 5,
+      "pid": 610206
+    },
+    "height": 1080,
+    "layout_version": "6a818e018c7d6bcfcf23347aad4cdf613c162088b80ba0c9f323c2a57a713b20",
+    "observation_id": "o-3aa27786b0d526290c6adc4ec03682a1",
+    "output": "HEADLESS-2",
+    "request_id": "be25f42c277e4c5c83505c2e21e54bfd",
+    "screenshot_path": "/tmp/wf-rust-isolated-lz4zuh_g/wf-computer-b096a31ea8901052/o-3aa27786b0d526290c6adc4ec03682a1.png",
+    "session_id": "s-674eb7f4403ac15860992758c712c288",
+    "status": "ok",
+    "timestamp": 1798695651.5896308,
+    "width": 1920
+  },
+  "outside_motion_mcp": {
+    "action_executed": false,
+    "focused_target": {
+      "id": 5,
+      "pid": 610206
+    },
+    "height": 1080,
+    "layout_version": "6a818e018c7d6bcfcf23347aad4cdf613c162088b80ba0c9f323c2a57a713b20",
+    "observation_id": "o-358ed89a87ca54ddef96aee686427e81",
+    "output": "HEADLESS-2",
+    "request_id": "e718b108491a40a5b4d4438fc2933ac1",
+    "screenshot_path": "/tmp/wf-rust-isolated-lz4zuh_g/wf-computer-b096a31ea8901052/o-358ed89a87ca54ddef96aee686427e81.png",
+    "session_id": "s-743c751eb5aeab46eeb3ebaaac650f88",
+    "status": "ok",
+    "timestamp": 1798695648.9841323,
+    "width": 1920
+  },
+  "inside_motion": {
+    "action_executed": false,
+    "code": "CAPTURE_TIMEOUT",
+    "recovery": [
+      [
+        "stop"
+      ],
+      [
+        "start",
+        "--output",
+        "<output>"
+      ],
+      [
+        "toplevel",
+        "list"
+      ],
+      [
+        "toplevel",
+        "focus",
+        "--id",
+        "<window-id>"
+      ],
+      [
+        "act",
+        "--latest"
+      ]
+    ],
+    "recovery_screenshot_action": {
+      "type": "screenshot"
+    },
+    "request_id": "1b8562a562c640c995d27b0c376966cb",
+    "retryable": false,
+    "status": "error"
+  },
+  "stale_observation": {
+    "action_executed": false,
+    "code": "STALE_OBSERVATION",
+    "recovery": [
+      [
+        "stop"
+      ],
+      [
+        "start",
+        "--output",
+        "<output>"
+      ],
+      [
+        "toplevel",
+        "list"
+      ],
+      [
+        "toplevel",
+        "focus",
+        "--id",
+        "<window-id>"
+      ],
+      [
+        "act",
+        "--latest"
+      ]
+    ],
+    "recovery_screenshot_action": {
+      "type": "screenshot"
+    },
+    "request_id": "9a3c46245d354418bfd4911f15bdae89",
+    "retryable": false,
+    "status": "error"
+  },
+  "invalid": {
+    "action_executed": false,
+    "code": "REGION_OUT_OF_BOUNDS",
+    "request_id": "91ed81db14bb4f71880a5d66a8411c8b",
+    "retryable": false,
+    "status": "error"
+  },
+  "empty": {
+    "action_executed": false,
+    "code": "EMPTY_REGION",
+    "retryable": false,
+    "status": "error"
+  },
+  "stalled": {
+    "action_executed": false,
+    "code": "CAPTURE_TIMEOUT",
+    "recovery": [
+      [
+        "stop"
+      ],
+      [
+        "start",
+        "--output",
+        "<output>"
+      ],
+      [
+        "toplevel",
+        "list"
+      ],
+      [
+        "toplevel",
+        "focus",
+        "--id",
+        "<window-id>"
+      ],
+      [
+        "act",
+        "--latest"
+      ]
+    ],
+    "recovery_screenshot_action": {
+      "type": "screenshot"
+    },
+    "request_id": "305af7f29d764f2baa53e0a5cec7f621",
+    "retryable": false,
+    "status": "error"
+  },
+  "cancelled": {
+    "action_executed": false,
+    "code": "ACTION_CANCELLED",
+    "request_id": "5b7dabfb33be4e40a759b56ab70ce839",
+    "retryable": false,
+    "status": "error",
+    "stop_reason": "normal"
+  },
+  "layout": {
+    "action_executed": false,
+    "code": "LAYOUT_CHANGED",
+    "recovery": [
+      [
+        "stop"
+      ],
+      [
+        "start",
+        "--output",
+        "<output>"
+      ],
+      [
+        "toplevel",
+        "list"
+      ],
+      [
+        "toplevel",
+        "focus",
+        "--id",
+        "<window-id>"
+      ],
+      [
+        "act",
+        "--latest"
+      ]
+    ],
+    "recovery_screenshot_action": {
+      "type": "screenshot"
+    },
+    "request_id": "e3dbba9a432c46c2b36550f9a03c30a0",
+    "retryable": false,
+    "status": "error"
+  }
+}

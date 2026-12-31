@@ -1,0 +1,134 @@
+{
+  "cli_region": {
+    "action_executed": false,
+    "focused_target": {
+      "id": 5,
+      "pid": 615215
+    },
+    "height": 20,
+    "image_view": {
+      "crop": {
+        "height": 40,
+        "width": 160,
+        "x": 370,
+        "y": 278
+      },
+      "original_height": 1080,
+      "original_width": 1920,
+      "scale_x": 0.5,
+      "scale_y": 0.5,
+      "window": null
+    },
+    "layout_version": "6a818e018c7d6bcfcf23347aad4cdf613c162088b80ba0c9f323c2a57a713b20",
+    "observation_id": "o-19d1b50a23097554bd2cce8856d22ba9",
+    "output": "HEADLESS-2",
+    "request_id": "4917738628a14854af09a505bc24aa6a",
+    "screenshot_path": "/tmp/wf-rust-isolated-_xnqcynt/wf-computer-b096a31ea8901052/o-19d1b50a23097554bd2cce8856d22ba9.png",
+    "session_id": "s-5187bad6c6947088065fe3d242bc4816",
+    "status": "ok",
+    "timestamp": 1798696158.796945,
+    "width": 80
+  },
+  "window_crop": {
+    "action_executed": false,
+    "focused_target": {
+      "id": 5,
+      "pid": 615215
+    },
+    "height": 200,
+    "image_view": {
+      "crop": {
+        "height": 400,
+        "width": 700,
+        "x": 100,
+        "y": 100
+      },
+      "original_height": 1080,
+      "original_width": 1920,
+      "scale_x": 0.5,
+      "scale_y": 0.5,
+      "window": {
+        "id": 5,
+        "pid": 615215
+      }
+    },
+    "layout_version": "6a818e018c7d6bcfcf23347aad4cdf613c162088b80ba0c9f323c2a57a713b20",
+    "observation_id": "o-887cb167c42de47a73baf55838103255",
+    "output": "HEADLESS-2",
+    "request_id": "25f237f4b9f0425d94aab8cf12551b91",
+    "screenshot_path": "/tmp/wf-rust-isolated-_xnqcynt/wf-computer-b096a31ea8901052/o-887cb167c42de47a73baf55838103255.png",
+    "session_id": "s-5187bad6c6947088065fe3d242bc4816",
+    "status": "ok",
+    "timestamp": 1798696160.014387,
+    "width": 350
+  },
+  "mcp_region": {
+    "action_executed": false,
+    "focused_target": {
+      "id": 5,
+      "pid": 615215
+    },
+    "height": 20,
+    "image_view": {
+      "crop": {
+        "height": 40,
+        "width": 160,
+        "x": 370,
+        "y": 278
+      },
+      "original_height": 1080,
+      "original_width": 1920,
+      "scale_x": 0.5,
+      "scale_y": 0.5,
+      "window": null
+    },
+    "layout_version": "6a818e018c7d6bcfcf23347aad4cdf613c162088b80ba0c9f323c2a57a713b20",
+    "observation_id": "o-fa6f36c7248faa6c1b1d3b59873b8160",
+    "output": "HEADLESS-2",
+    "request_id": "eba0f1126e704d5ca5ab11f441bfdcad",
+    "screenshot_path": "/tmp/wf-rust-isolated-_xnqcynt/wf-computer-b096a31ea8901052/o-fa6f36c7248faa6c1b1d3b59873b8160.png",
+    "session_id": "s-4b7657bd5a3e4cee5ae179dc5090c054",
+    "status": "ok",
+    "timestamp": 1798696162.364659,
+    "width": 80
+  },
+  "click_returned_full_image": {
+    "action_executed": true,
+    "focused_target": {
+      "id": 5,
+      "pid": 615215
+    },
+    "height": 1080,
+    "layout_version": "6a818e018c7d6bcfcf23347aad4cdf613c162088b80ba0c9f323c2a57a713b20",
+    "observation_id": "o-7a337f4171cb4875f50ad5c808daf79d",
+    "output": "HEADLESS-2",
+    "request_id": "91665a8340d6491f917c6fc1a482552a",
+    "screenshot_path": "/tmp/wf-rust-isolated-_xnqcynt/wf-computer-b096a31ea8901052/o-7a337f4171cb4875f50ad5c808daf79d.png",
+    "session_id": "s-5187bad6c6947088065fe3d242bc4816",
+    "status": "ok",
+    "timestamp": 1798696159.5452964,
+    "width": 1920
+  },
+  "invalid_coordinate": {
+    "action_executed": false,
+    "code": "COORDINATE_OUT_OF_BOUNDS",
+    "request_id": "5c4e2a5478fa4bcca934995957cdbd0c",
+    "retryable": false,
+    "status": "error"
+  },
+  "invalid_region": {
+    "action_executed": false,
+    "code": "REGION_OUT_OF_BOUNDS",
+    "request_id": "d2d21c7fbf6340e0850f32f95b8b36da",
+    "retryable": false,
+    "status": "error"
+  },
+  "window_changed": {
+    "action_executed": false,
+    "code": "IMAGE_VIEW_WINDOW_CHANGED",
+    "request_id": "98a310d2e41f45e39e7e29c30fbca2aa",
+    "retryable": false,
+    "status": "error"
+  },
+  "verified_button_hits": 2
+}

@@ -1,0 +1,144 @@
+{
+  "active": {
+    "focused_target": {
+      "id": 5,
+      "pid": 669157
+    },
+    "guidance_only": false,
+    "height": 1080,
+    "image_retention": null,
+    "layout_version": "6a818e018c7d6bcfcf23347aad4cdf613c162088b80ba0c9f323c2a57a713b20",
+    "observation_id": "o-0b0628874b59feda744769b9d5aeef78",
+    "output": "HEADLESS-2",
+    "overlay": true,
+    "owner_pid": 669248,
+    "pause_on_physical_input": false,
+    "scope": {
+      "app_ids": [],
+      "windows": []
+    },
+    "screenshot_path": "/tmp/wf-rust-isolated-o_7d9k82/wf-computer-b096a31ea8901052/o-0b0628874b59feda744769b9d5aeef78.png",
+    "selector_click_may_have_executed": false,
+    "session_id": "s-23e385d34dd9637c39f4c42aef85a596",
+    "status": "ready",
+    "timestamp": 1798699311.3139172,
+    "width": 1920
+  },
+  "guide": {
+    "action_executed": false,
+    "focused_target": {
+      "id": 5,
+      "pid": 669157
+    },
+    "guide": {
+      "height": 100,
+      "width": 210,
+      "x": 160,
+      "y": 160
+    },
+    "height": 1080,
+    "layout_version": "6a818e018c7d6bcfcf23347aad4cdf613c162088b80ba0c9f323c2a57a713b20",
+    "observation_id": "o-c6a072a490fea5507f96c5acab97a729",
+    "output": "HEADLESS-2",
+    "request_id": "536d27be3ee448cd91a40712f4a8851b",
+    "screenshot_path": "/tmp/wf-rust-isolated-o_7d9k82/wf-computer-b096a31ea8901052/o-c6a072a490fea5507f96c5acab97a729.png",
+    "sends_input": false,
+    "session_id": "s-23e385d34dd9637c39f4c42aef85a596",
+    "status": "ok",
+    "timestamp": 1798699311.986863,
+    "width": 1920
+  },
+  "click_through": {
+    "action_executed": true,
+    "focused_target": {
+      "id": 5,
+      "pid": 669157
+    },
+    "height": 1080,
+    "layout_version": "6a818e018c7d6bcfcf23347aad4cdf613c162088b80ba0c9f323c2a57a713b20",
+    "observation_id": "o-1e3c1544b9dcf5d2bb8ee9658cb7c9f0",
+    "output": "HEADLESS-2",
+    "request_id": "e4e6657c2ac746c28976bc3372736819",
+    "screenshot_path": "/tmp/wf-rust-isolated-o_7d9k82/wf-computer-b096a31ea8901052/o-1e3c1544b9dcf5d2bb8ee9658cb7c9f0.png",
+    "session_id": "s-23e385d34dd9637c39f4c42aef85a596",
+    "status": "ok",
+    "timestamp": 1798699314.68619,
+    "width": 1920
+  },
+  "dismissed": {
+    "action_executed": false,
+    "focused_target": {
+      "id": 5,
+      "pid": 669157
+    },
+    "guide": null,
+    "height": 1080,
+    "layout_version": "6a818e018c7d6bcfcf23347aad4cdf613c162088b80ba0c9f323c2a57a713b20",
+    "observation_id": "o-e44991ee009a93ab9568a7ff07004c14",
+    "output": "HEADLESS-2",
+    "request_id": "4e56e9b6a4ab46f6b3639cd0b974f6d0",
+    "screenshot_path": "/tmp/wf-rust-isolated-o_7d9k82/wf-computer-b096a31ea8901052/o-e44991ee009a93ab9568a7ff07004c14.png",
+    "sends_input": false,
+    "session_id": "s-23e385d34dd9637c39f4c42aef85a596",
+    "status": "ok",
+    "timestamp": 1798699315.3583615,
+    "width": 1920
+  },
+  "headless_default": {
+    "focused_target": {
+      "id": 5,
+      "pid": 669157
+    },
+    "guidance_only": false,
+    "height": 1080,
+    "image_retention": null,
+    "layout_version": "6a818e018c7d6bcfcf23347aad4cdf613c162088b80ba0c9f323c2a57a713b20",
+    "observation_id": "o-f49cbcd79030ce8229f35016cecc0099",
+    "output": "HEADLESS-2",
+    "overlay": false,
+    "owner_pid": 669381,
+    "pause_on_physical_input": false,
+    "scope": {
+      "app_ids": [],
+      "windows": []
+    },
+    "screenshot_path": "/tmp/wf-rust-isolated-o_7d9k82/wf-computer-b096a31ea8901052/o-f49cbcd79030ce8229f35016cecc0099.png",
+    "selector_click_may_have_executed": false,
+    "session_id": "s-5c840e2c65a9c4c100f53e684075517c",
+    "status": "ready",
+    "timestamp": 1798699316.2965393,
+    "width": 1920
+  },
+  "mcp_guidance": {
+    "action_executed": false,
+    "focused_target": {
+      "id": 5,
+      "pid": 669157
+    },
+    "guide": {
+      "height": 100,
+      "width": 210,
+      "x": 160,
+      "y": 160
+    },
+    "height": 1080,
+    "layout_version": "6a818e018c7d6bcfcf23347aad4cdf613c162088b80ba0c9f323c2a57a713b20",
+    "observation_id": "o-afb038bb01ec4362baf3cd2b058068be",
+    "output": "HEADLESS-2",
+    "request_id": "6ec99b28ade94eb085c5c2a889c99040",
+    "screenshot_path": "/tmp/wf-rust-isolated-o_7d9k82/wf-computer-b096a31ea8901052/o-afb038bb01ec4362baf3cd2b058068be.png",
+    "sends_input": false,
+    "session_id": "s-24b6349d3cabf5f3f0e8c013706a675d",
+    "status": "ok",
+    "timestamp": 1798699318.1930163,
+    "width": 1920
+  },
+  "guidance_write_refused": {
+    "action_executed": false,
+    "code": "GUIDANCE_ONLY",
+    "retryable": false,
+    "status": "error"
+  },
+  "captured_overlay_pixels_verified": true,
+  "guidance_worker_count": 0
+}

@@ -1,0 +1,42 @@
+{
+  "retained_cli": {
+    "png_count": 2,
+    "png_bytes": 40206
+  },
+  "conflicting_attach": {
+    "action_executed": false,
+    "code": "ACTIVE_RETENTION_MISMATCH",
+    "retryable": false,
+    "selector_click_may_have_executed": false,
+    "status": "error"
+  },
+  "expired_side_effect": {
+    "action_executed": true,
+    "code": "REPLAY_IMAGE_EXPIRED",
+    "request_id": "6260440967824aa9bffb1e064e8335ee",
+    "retryable": false,
+    "status": "error"
+  },
+  "typed_text": "x",
+  "mcp_observation": {
+    "action_executed": false,
+    "focused_target": {
+      "id": 5,
+      "pid": 618384
+    },
+    "height": 1080,
+    "layout_version": "6a818e018c7d6bcfcf23347aad4cdf613c162088b80ba0c9f323c2a57a713b20",
+    "observation_id": "o-4a96bbe13120e8da4fe0e7c7e8ee2131",
+    "output": "HEADLESS-2",
+    "request_id": "8d52a4b8f1024d43b657230b311c6a69",
+    "screenshot_path": "/tmp/wf-rust-isolated-di34g1p7/wf-computer-b096a31ea8901052/o-4a96bbe13120e8da4fe0e7c7e8ee2131.png",
+    "session_id": "s-036998bd69813f125a104bbc790f3982",
+    "status": "ok",
+    "timestamp": 1798696579.5579095,
+    "width": 1920
+  },
+  "after_stop": {
+    "png_count": 0,
+    "png_bytes": 0
+  }
+}

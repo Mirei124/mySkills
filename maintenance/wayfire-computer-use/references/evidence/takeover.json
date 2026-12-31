@@ -1,0 +1,120 @@
+{
+  "virtual_events_before": {
+    "result": "ok",
+    "generation": 39187560209948,
+    "physical": 0,
+    "synthetic": 6,
+    "unverified": 0
+  },
+  "virtual_events_after": {
+    "result": "ok",
+    "generation": 39187560209948,
+    "physical": 0,
+    "synthetic": 27,
+    "unverified": 0
+  },
+  "simulated_physical_pause": {
+    "capabilities": {
+      "actions": [
+        "screenshot",
+        "observe_view",
+        "observe_window",
+        "wait",
+        "wait_for",
+        "wait_stable",
+        "move",
+        "click_element",
+        "click",
+        "double_click",
+        "drag",
+        "scroll",
+        "keypress",
+        "key_sequence",
+        "type"
+      ],
+      "clipboard": true,
+      "clipboard_requirements": [
+        "zwlr_data_control_manager_v1"
+      ],
+      "focus_guard": true,
+      "multi_output_selection": true,
+      "runtime": "Rust",
+      "unicode": "BMP text with experimental settling delays; non-BMP rejected before input"
+    },
+    "idle_timeout_secs": 300,
+    "image_retention": null,
+    "input_activity_available": true,
+    "locked_hint": false,
+    "observation_id": null,
+    "output": "HEADLESS-2",
+    "owner_pid": 636145,
+    "pause_on_physical_input": true,
+    "pause_reason": "physical input",
+    "session_id": "s-e13ec7b34681d369631e37a60f753661",
+    "status": "paused"
+  },
+  "classified_unknown_pause": {
+    "capabilities": {
+      "actions": [
+        "screenshot",
+        "observe_view",
+        "observe_window",
+        "wait",
+        "wait_for",
+        "wait_stable",
+        "move",
+        "click_element",
+        "click",
+        "double_click",
+        "drag",
+        "scroll",
+        "keypress",
+        "key_sequence",
+        "type"
+      ],
+      "clipboard": true,
+      "clipboard_requirements": [
+        "zwlr_data_control_manager_v1"
+      ],
+      "focus_guard": true,
+      "multi_output_selection": true,
+      "runtime": "Rust",
+      "unicode": "BMP text with experimental settling delays; non-BMP rejected before input"
+    },
+    "idle_timeout_secs": 300,
+    "image_retention": null,
+    "input_activity_available": true,
+    "locked_hint": false,
+    "observation_id": null,
+    "output": "HEADLESS-2",
+    "owner_pid": 636145,
+    "pause_on_physical_input": true,
+    "pause_reason": "unverified input",
+    "session_id": "s-e13ec7b34681d369631e37a60f753661",
+    "status": "paused"
+  },
+  "interruption": {
+    "action_executed": true,
+    "code": "ACTION_PAUSED",
+    "request_id": "4012b26d2b0341469193b2c500559a4b",
+    "retryable": false,
+    "status": "error"
+  },
+  "partial": "syntheticA",
+  "mcp_resume": {
+    "focused_target": {
+      "id": 5,
+      "pid": 635883
+    },
+    "height": 1080,
+    "layout_version": "6a818e018c7d6bcfcf23347aad4cdf613c162088b80ba0c9f323c2a57a713b20",
+    "observation_id": "o-b93954373bee8889b50ee682bfb70ab9",
+    "output": "HEADLESS-2",
+    "screenshot_path": "/tmp/wf-rust-isolated-41jzg4pp/wf-computer-b096a31ea8901052/o-b93954373bee8889b50ee682bfb70ab9.png",
+    "session_id": "s-4d0e4688069200ffe73b0e1ad07c3f11",
+    "status": "ok",
+    "timestamp": 1798697721.2512083,
+    "width": 1920
+  },
+  "hardware_tested": false
+}

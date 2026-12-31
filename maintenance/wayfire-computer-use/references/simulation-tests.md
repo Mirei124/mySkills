@@ -226,3 +226,25 @@ On the live eDP-1 output (1920 × 1080, scale 1), a GTK fixture exposed its Veri
 In the isolated compositor, a focused-window wait stayed pending while a second window held focus and returned the requested window after activation. A 12-frame stability wait stayed pending through animation and returned a new screenshot after the animation stopped. The capture callback now examines every delivered frame during a stability wait, including intermediate changes between consumer wakeups. Duplicate timestamps do not advance the count. A source that stops delivering frames can still time out.
 
 The isolated probes checked the ordered recovery commands and screenshot action after stale observation, idle shutdown, and private PipeWire loss. Cutting the service during an action returned ACTION_CANCELLED with a stop reason and recovery instructions. A subsequent action returned SESSION_UNAVAILABLE with the same instructions. Stop reported that Portal closure could not be confirmed after service loss. Run directories were wf-rust-isolated-96q0dd65, wf-rust-isolated-cqr7a2cp and wf-rust-isolated-wdtzf43c under /tmp.
+
+## WF-001 through WF-017 integration verification (2026-12-31)
+
+Rust formatting, Clippy with warnings denied, all 28 unit tests, and the
+repository release build passed. Twenty-one private desktop probes passed
+across the final sweep and targeted reruns. They covered the legacy
+single-output, dual-output, launcher, queued cancellation, selector
+keyboard and transformed-output tests, as well as the CLI/MCP features
+tracked in the roadmap. The exact release binary passed the observation
+benchmark smoke run with eight samples per operation and no failures.
+
+The first sweep found that ordinary worker replies had gained an extra
+execution-status field. The corrected worker preserves the original
+reply shape for ordinary requests and includes the status on guarded,
+scoped and sequence requests. The exact-shape cancellation probe and
+affected input, scope and overlay probes passed after the rebuild. The
+final binary also rejects selector automation at both startup entry
+points for scoped and read-only guidance sessions.
+
+[Final regression summary](evidence/final-regression.json) ·
+[Legacy control regression](evidence/legacy-control.json) ·
+[Ticket roadmap](../TODO.md)

@@ -239,7 +239,8 @@ def toplevel_case(root,env,processes,cli,ipc,ready,latest):
 def inside(root):
     root=Path(root)
     env=os.environ.copy()
-    binary=str(SKILL/'target/debug/wayfire-computer-use')
+    env['DBUS_SYSTEM_BUS_ADDRESS']=env['DBUS_SESSION_BUS_ADDRESS']
+    binary=str(SKILL/'target'/env.get('WF_TEST_PROFILE','debug')/'wayfire-computer-use')
     target_output=env.get('WF_ISOLATED_TARGET_OUTPUT','HEADLESS-1')
     processes=[]
     logs=[]
@@ -261,11 +262,12 @@ def inside(root):
         launch('wireplumber',['/usr/bin/wireplumber','--profile','policy'])
         launch('notifications',[sys.executable,str(MAINTENANCE/'tests/isolated_notifications.py')])
         launch('permission-store',['/usr/lib/xdg-permission-store'])
-        launch('portal-wlr',[env.get('WF_TEST_PORTAL_WLR_BINARY','/usr/lib/xdg-desktop-portal-wlr'),'-l','DEBUG','-c',str(root/'portal-wlr.conf')])
+        backend=launch('portal-wlr',[env.get('WF_TEST_PORTAL_WLR_BINARY','/usr/lib/xdg-desktop-portal-wlr'),'-l','DEBUG','-c',str(root/'portal-wlr.conf')])
+        env['WF_TEST_PORTAL_WLR_PID']=str(backend.pid)
         wait_for(lambda:bus_has('org.freedesktop.impl.portal.desktop.wlr') and bus_has('org.freedesktop.Notifications'),processes)
         launch('portal',['/usr/lib/xdg-desktop-portal'])
         wait_for(lambda:bus_has('org.freedesktop.portal.Desktop'),processes)
-        if env.get('WF_UI_TEST') or env.get('WF_TOOLKIT_TEST'):
+        if env.get('WF_UI_TEST') or env.get('WF_TOOLKIT_TEST') or env.get('WF_ELEMENT_TEST') or env.get('WF_IMAGE_VIEW_TEST') or env.get('WF_CONDITIONS_TEST') or env.get('WF_TASK_TEST'):
             env.pop('AT_SPI_BUS_ADDRESS',None)
             env['NO_AT_BRIDGE']='0'
             env['GSETTINGS_BACKEND']='memory'
@@ -295,7 +297,8 @@ def inside(root):
             view=next(v for v in ipc('window-rules/list-views') if v.get('title')==state['title'])
             moved=ipc('window-rules/configure-view',{'id':view['id'],'output_id':target['id'],'geometry':{'x':100,'y':100,'width':700,'height':400},'tiled-edges':0,'fullscreen':False})
             if moved.get('result')!='ok':raise RuntimeError('ISOLATED_FIXTURE_MOVE_FAILED')
-        command=[str(SKILL/'target/debug/wayfire-computer-use'),'probe-capture','--output',target_output,'--path',str(root/'frame.png'),'--auto-select']
+        command=[binary,'probe-capture','--output',target_output,'--path',str(root/'frame.png')]
+        if env.get('WF_OVERLAY_TEST') != '1' and env.get('WF_SCOPE_TEST') != '1':command.append('--auto-select')
         result=subprocess.run(command,env=env,capture_output=True,text=True,timeout=80)
         input_verified=False
         after=None
@@ -335,6 +338,74 @@ def inside(root):
             reliability=reliability_case(root,env,processes,target_output,ipc if target_output!='HEADLESS-1' else None)
         session_verified=False
         toplevel_verified=False
+        if any(env.get(flag)=='1' for flag in ('WF_FOCUS_GUARD_TEST','WF_MCP_TEST','WF_SEQUENCE_TEST','WF_SCOPE_TEST')):
+            guard_state = root/'guard-state.json'
+            if env.get('WF_SCOPE_TEST') == '1':env['WF_FIXTURE_APP_ID']='wf.scope.secondary'
+            launch('secondary-fixture',[sys.executable,str(MAINTENANCE/'tests/desktop_fixture.py'),
+                                       '--state',str(guard_state)])
+            env.pop('WF_FIXTURE_APP_ID',None)
+            wait_for(guard_state.exists,processes)
+            secondary_title = json.loads(guard_state.read_text())['title']
+            wait_for(lambda:any(v.get('title')==secondary_title for v in ipc('window-rules/list-views')),processes)
+            wait_for(lambda:any(v.get('title')==secondary_title and v.get('pid',-1)>0 for v in ipc('window-rules/list-views')),processes)
+            secondary = next(v for v in ipc('window-rules/list-views') if v.get('title')==secondary_title)
+            secondary_output = target if (env.get('WF_FOCUS_GUARD_TEST') == '1' or env.get('WF_SEQUENCE_TEST') == '1' or env.get('WF_SCOPE_TEST') == '1') else next(
+                o for o in ipc('window-rules/list-outputs') if o['name']!=target_output)
+            moved = ipc('window-rules/configure-view',{'id':secondary['id'],'output_id':secondary_output['id'],
+                'geometry':{'x':900,'y':100,'width':700,'height':400},'tiled-edges':0,'fullscreen':False})
+            assert moved.get('result')=='ok', moved
+            assert ipc('window-rules/focus-view', {'id':view['id']}).get('result')=='ok'
+            if env.get('WF_FOCUS_GUARD_TEST') == '1':
+                from ticket_probes import focus_guard
+                primary=next(row for row in ipc('window-rules/list-views') if row['id']==view['id'])
+                focus_guard(root, env, binary, target_output, ipc, primary, secondary)
+            if env.get('WF_SEQUENCE_TEST') == '1':
+                from sequence_probe import exercise_sequence
+                primary=next(row for row in ipc('window-rules/list-views') if row['id']==view['id'])
+                exercise_sequence(root, env, binary, target_output, ipc, primary, secondary)
+            if env.get('WF_SCOPE_TEST') == '1':
+                from scope_probe import exercise_scope
+                primary=next(row for row in ipc('window-rules/list-views') if row['id']==view['id'])
+                exercise_scope(root, env, binary, target_output, ipc, primary, secondary)
+        if env.get('WF_LONG_TEXT_TEST') == '1':
+            from long_text_probe import exercise_long_text
+            exercise_long_text(root, env, binary, target_output)
+        if env.get('WF_OVERLAY_TEST') == '1':
+            from overlay_probe import exercise_overlay
+            selected_view=next(row for row in ipc('window-rules/list-views') if row['id']==view['id'])
+            exercise_overlay(root, env, binary, target_output, selected_view)
+        if env.get('WF_TAKEOVER_TEST'):
+            from takeover_probe import exercise_takeover
+            exercise_takeover(root, env, binary, target_output, ipc)
+        if env.get('WF_TASK_TEST') == '1':
+            from task_benchmark import benchmark_tasks
+            selected_view=next(row for row in ipc('window-rules/list-views') if row['id']==view['id'])
+            benchmark_tasks(root, env, binary, target_output, selected_view, ipc)
+        if env.get('WF_CONDITIONS_TEST') == '1':
+            from condition_probe import exercise_conditions
+            selected_view=next(row for row in ipc('window-rules/list-views') if row['id']==view['id'])
+            exercise_conditions(root, env, binary, target_output, selected_view, ipc, launch, lambda condition:wait_for(condition,processes))
+            processes[:]=[(name,p) for name,p in processes if name!='condition-window']
+        if env.get('WF_RETENTION_TEST') == '1':
+            from retention_probe import exercise_retention
+            exercise_retention(root, env, binary, target_output)
+        if env.get('WF_PAUSE_TEST') == '1':
+            from pause_probe import exercise_pause
+            exercise_pause(root, env, binary, target_output)
+        if env.get('WF_IMAGE_VIEW_TEST') == '1':
+            from image_view_probe import exercise_views
+            selected_view=next(row for row in ipc('window-rules/list-views') if row['id']==view['id'])
+            exercise_views(root, env, binary, target_output, selected_view, ipc)
+        if env.get('WF_ELEMENT_TEST') == '1':
+            from element_probe import exercise_elements
+            selected_view=next(row for row in ipc('window-rules/list-views') if row['id']==view['id'])
+            exercise_elements(root, env, binary, target_output, selected_view)
+        if env.get('WF_REGION_TEST') == '1':
+            from region_probe import exercise_regions
+            exercise_regions(root, env, binary, target_output)
+        if env.get('WF_BENCHMARK'):
+            from observation_benchmark import benchmark
+            benchmark(root, env, binary, target_output)
         if env.get('WF_MCP_TEST')=='1':
             subprocess.run([sys.executable,str(MAINTENANCE/'tests/mcp_client_probe.py'),binary,target_output],env=env,check=True,timeout=85)
         if env.get('WF_UI_TEST'):
@@ -349,6 +420,10 @@ def inside(root):
             found=ui_cli(*query)
             assert len(found.get('nodes',[]))==1,found
             center=found['nodes'][0]['center']
+            from ticket_probes import button_wait
+            selected_view=next(row for row in ipc('window-rules/list-views') if row['id']==view['id'])
+            ready = button_wait(root,env,binary,selected_view,ready,launch,ipc,lambda ready:wait_for(ready,processes))
+            processes[:]=[(name,p) for name,p in processes if name!='replacement-fixture']
             tree=ui_cli('ui','tree','--window-id',str(view['id']))
             assert found['nodes'][0] in tree['nodes']
             frame=ui_cli('act',body={'session_id':ready['session_id'],'observation_id':ready['observation_id'],'request_id':'ui-click','action':{'type':'click','button':'left',**center}})
@@ -357,6 +432,8 @@ def inside(root):
             import shutil
             shutil.copyfile(frame['screenshot_path'],root/'ui-click.png')
             (root/'ui-find.json').write_text(json.dumps(found))
+            from ticket_probes import cancel_button_wait
+            cancel_button_wait(root,env,binary,selected_view)
             (root/'fixture-state.twin').touch()
             wait_for(lambda:len([v for v in ipc('window-rules/list-views') if v.get('pid')==state['pid'] and v.get('title')==state['title']])==2,processes)
             ambiguous=ui_cli(*query)
@@ -536,7 +613,6 @@ def inside(root):
             time.sleep(.3)
             if not 0<len(delivered)<400 or json.loads((root/'fixture-state.json').read_text())['text']!=delivered:raise RuntimeError('RUST_TEXT_CONTINUED_AFTER_STOP')
             if list(runtime.glob('o-*.png')):raise RuntimeError('RUST_TEXT_CANCEL_SCREENSHOT_LEAK')
-            env['DBUS_SYSTEM_BUS_ADDRESS']=env['DBUS_SESSION_BUS_ADDRESS']
             if cli(['doctor']).get('locked_hint') is not False:raise RuntimeError('LOCK_HINT_UNAVAILABLE')
             unlocked=cli(['start','--output',target_output,'--auto-select-output'],timeout=75)
             if unlocked.get('status')!='ready':raise RuntimeError('LOCK_TEST_START_FAILED')
@@ -599,10 +675,31 @@ def main():
     parser.add_argument('--toplevel-test',action='store_true',help='Also exercise IPC window listing, focus and action serialization (requires --multi-output --session-test)')
     parser.add_argument('--toolkit-test',action='store_true',help='Investigate Qt, Chromium, Electron and Xwayland controls on the private desktop')
     parser.add_argument('--ui-test',action='store_true',help='Locate and click a GTK button through the private accessibility bus')
+    parser.add_argument('--focus-guard-test',action='store_true',help='Exercise guarded keyboard input across two windows on one private output')
+    parser.add_argument('--long-text-test',action='store_true',help='Verify native timing guidance and explicitly authorized large Unicode paste')
+    parser.add_argument('--scope-test',action='store_true',help='Verify action scope across two windows using the private Wayfire hit-test integration')
+    parser.add_argument('--overlay-test',action='store_true',help='Verify the visible click-through overlay and no-input guidance mode')
+    parser.add_argument('--sequence-test',action='store_true',help='Exercise guarded key sequences and interruption across two private windows')
+    parser.add_argument('--takeover-test',choices=('enabled','unavailable'),help='Verify optional Wayfire input source detection on the private runtime')
+    parser.add_argument('--task-test',action='store_true',help='Measure scripted end-to-end tasks on the private desktop')
+    parser.add_argument('--conditions-test',action='store_true',help='Verify window, accessibility and pixel conditions through the private owner')
+    parser.add_argument('--retention-test',action='store_true',help='Verify bounded session PNG storage, replay and cleanup')
+    parser.add_argument('--pause-test',action='store_true',help='Verify interruption, release and resumed input through CLI and MCP')
+    parser.add_argument('--image-view-test',action='store_true',help='Exercise crop geometry, downsampling and pointer mapping with CLI and MCP')
+    parser.add_argument('--element-test',action='store_true',help='Observe and click a verified GTK element through CLI and MCP')
+    parser.add_argument('--region-test',action='store_true',help='Exercise regional frame stability through CLI and MCP')
+    parser.add_argument('--benchmark',type=int,metavar='SAMPLES',help='Measure CLI and MCP observations and clicks per static and changing workload')
+    parser.add_argument('--profile',choices=['debug','release'],default='debug',help='Choose the Rust build for the benchmark')
     parser.add_argument('--mcp-test',action='store_true',help='Verify inline PNGs and stale observations with the MCP SDK client')
     parser.add_argument('--input-test',action='store_true',help='Also exercise the Rust input worker against the isolated GTK fixture')
     args=parser.parse_args()
     if args.inside:return inside(args.inside)
+    if (args.focus_guard_test or args.mcp_test or args.benchmark or args.region_test or args.element_test or args.image_view_test or args.conditions_test or args.task_test or args.takeover_test or args.sequence_test or args.overlay_test or args.scope_test) and not args.multi_output:
+        parser.error('--focus-guard-test, --mcp-test, --region-test, --element-test, --image-view-test, --conditions-test, --task-test, --takeover-test, --sequence-test, --overlay-test, --scope-test and --benchmark require --multi-output')
+    if args.benchmark is not None and not 1 <= args.benchmark <= 100:
+        parser.error('--benchmark requires 1 to 100 samples')
+    if args.profile == 'release' and (not args.benchmark or args.session_test or args.reliability_case):
+        parser.error('--profile release is available for the benchmark')
     if args.toplevel_test and not (args.multi_output and args.session_test):parser.error('--toplevel-test requires --multi-output --session-test')
     root=Path(tempfile.mkdtemp(prefix='wf-rust-isolated-'))
     (root/'bus.conf').write_text(f'<busconfig><type>session</type><listen>unix:tmpdir={root}</listen><policy context="default"><allow own="*"/><allow send_destination="*"/><allow receive_sender="*"/><allow send_type="error" send_requested_reply="false"/><allow receive_type="error" receive_requested_reply="false"/></policy></busconfig>')
@@ -635,6 +732,27 @@ context.modules = [
     if args.ui_test and not args.multi_output:parser.error('--ui-test requires --multi-output')
     if args.ui_test:env['WF_UI_TEST']='1'
     if args.mcp_test:env['WF_MCP_TEST']='1'
+    if args.focus_guard_test:env['WF_FOCUS_GUARD_TEST']='1'
+    if args.region_test:env['WF_REGION_TEST']='1'
+    if args.element_test:env['WF_ELEMENT_TEST']='1'
+    if args.image_view_test:env['WF_IMAGE_VIEW_TEST']='1'
+    if args.pause_test:env['WF_PAUSE_TEST']='1'
+    if args.retention_test:env['WF_RETENTION_TEST']='1'
+    if args.conditions_test:env['WF_CONDITIONS_TEST']='1'
+    if args.task_test:env['WF_TASK_TEST']='1'
+    if args.takeover_test:env['WF_TAKEOVER_TEST']=args.takeover_test
+    if args.sequence_test:env['WF_SEQUENCE_TEST']='1'
+    if args.scope_test:env['WF_SCOPE_TEST']='1'
+    if args.long_text_test:env['WF_LONG_TEXT_TEST']='1'
+    if args.overlay_test:env['WF_OVERLAY_TEST']='1'
+    if args.overlay_test or args.scope_test:
+        portal_config=root/'portal-wlr.conf'
+        portal_config.write_text(portal_config.read_text().replace('slurp -f %o -or','/usr/bin/echo HEADLESS-2'))
+    if (args.focus_guard_test or args.sequence_test or args.scope_test) and args.mcp_test:parser.error('Run the same-output guard and cross-output MCP probes separately')
+    if args.benchmark:
+        env['WF_BENCHMARK']=str(args.benchmark)
+        env['WF_TEST_PROFILE']=args.profile
+        env['WAYFIRE_OBSERVATION_TIMINGS']='1'
     if args.input_test:env['WF_ISOLATED_INPUT_TEST']='1'
     if args.session_test:env['WF_ISOLATED_SESSION_TEST']='1'
     if args.toplevel_test:env['WF_ISOLATED_TOPLEVEL_TEST']='1'
@@ -643,13 +761,23 @@ context.modules = [
         env['WF_ISOLATED_TARGET_OUTPUT']='HEADLESS-2';env['WLR_HEADLESS_OUTPUTS']='2'
         config=root/'wayfire.ini'
         config.write_text(config.read_text().replace('plugins =\n','plugins = ipc ipc-rules\n')+'\n[output:HEADLESS-2]\nmode = 1920x1080\nposition = 1920,0\nscale = 1\ntransform = normal\n')
+    if args.takeover_test == 'enabled' or args.scope_test:
+        if args.scope_test:
+            subprocess.run([str(SKILL/'takeover/build.sh'),str(root)],check=True)
+        else:
+            from takeover_probe import build_test_plugin
+            build_test_plugin(SKILL, root)
+        env['WAYFIRE_PLUGIN_PATH']=str(root)
+        config=root/'wayfire.ini'
+        config.write_text(config.read_text().replace('plugins = ipc ipc-rules',
+            'plugins = ipc ipc-rules computer_use_input_activity'))
     if args.toolkit_test:
         config=root/'wayfire.ini'
         config.write_text(config.read_text().replace('xwayland = false','xwayland = true').replace('plugins = ipc ipc-rules','plugins = ipc ipc-rules autostart')+
             '\n[autostart]\nautostart_wf_shell = false\nprobe_display = printenv DISPLAY > '+str(root/'private-display')+'\n')
     command=['dbus-run-session','--config-file',str(root/'bus.conf'),'--',sys.executable,str(Path(__file__).resolve()),'--inside',str(root)]
     process=subprocess.Popen(command,env=env,start_new_session=True)
-    try:return process.wait(timeout=180 if args.reliability_case else 100)
+    try:return process.wait(timeout=max(180, args.benchmark * 12) if args.benchmark else (180 if args.reliability_case or args.task_test else 100))
     except subprocess.TimeoutExpired:
         os.killpg(process.pid,signal.SIGTERM)
         try:process.wait(timeout=5)

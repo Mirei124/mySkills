@@ -1,0 +1,61 @@
+{
+  "replayed": {
+    "action_executed": true,
+    "focused_target": {
+      "id": 5,
+      "pid": 625459
+    },
+    "height": 1080,
+    "layout_version": "6a818e018c7d6bcfcf23347aad4cdf613c162088b80ba0c9f323c2a57a713b20",
+    "observation_id": "o-4c2d3b3c1410b39b38cbb1316a928dec",
+    "output": "HEADLESS-2",
+    "request_id": "two-client-lost-reply",
+    "screenshot_path": "/tmp/wf-rust-isolated-u6c_fbtm/wf-computer-b096a31ea8901052/o-4c2d3b3c1410b39b38cbb1316a928dec.png",
+    "session_id": "s-45902e56f0148f95462ef9006e15184f",
+    "status": "ok",
+    "timestamp": 1798696821.0328472,
+    "width": 1920,
+    "observation_current": true
+  },
+  "historical": {
+    "action_executed": true,
+    "focused_target": {
+      "id": 5,
+      "pid": 625459
+    },
+    "height": 1080,
+    "layout_version": "6a818e018c7d6bcfcf23347aad4cdf613c162088b80ba0c9f323c2a57a713b20",
+    "observation_id": "o-4c2d3b3c1410b39b38cbb1316a928dec",
+    "output": "HEADLESS-2",
+    "request_id": "two-client-lost-reply",
+    "screenshot_path": "/tmp/wf-rust-isolated-u6c_fbtm/wf-computer-b096a31ea8901052/o-4c2d3b3c1410b39b38cbb1316a928dec.png",
+    "session_id": "s-45902e56f0148f95462ef9006e15184f",
+    "status": "ok",
+    "timestamp": 1798696821.0328472,
+    "width": 1920,
+    "observation_current": false
+  },
+  "conflict": "Error executing tool wayfire_act: {\"action_executed\": false, \"code\": \"REQUEST_ID_CONFLICT\", \"retryable\": false, \"status\": \"error\"}",
+  "obsolete_session": "Error executing tool wayfire_act: UNKNOWN_SESSION",
+  "text": "dedup",
+  "actions_in_schema": [
+    "Click",
+    "ClickElement",
+    "DoubleClick",
+    "Drag",
+    "ImageView",
+    "Keypress",
+    "Move",
+    "ObserveView",
+    "ObserveWindow",
+    "Point",
+    "Region",
+    "RequestPin",
+    "Screenshot",
+    "Scroll",
+    "TypeText",
+    "Wait",
+    "WaitStable",
+    "WindowTarget"
+  ]
+}

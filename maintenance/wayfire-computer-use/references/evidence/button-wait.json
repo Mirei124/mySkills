@@ -1,0 +1,95 @@
+{
+  "short_timeout": {
+    "action_executed": false,
+    "code": "UI_WAIT_TIMEOUT",
+    "retryable": false,
+    "status": "error"
+  },
+  "short_timeout_seconds": 0.005948887999693397,
+  "present": {
+    "control": {
+      "bounds": null,
+      "center": null,
+      "depth": 2,
+      "desktop_center": null,
+      "name": "Save",
+      "role": "button",
+      "states": [
+        "Focusable",
+        "Showing",
+        "Visible"
+      ]
+    },
+    "focused_target": {
+      "id": 5,
+      "pid": 598181
+    },
+    "height": 1080,
+    "layout_version": "6a818e018c7d6bcfcf23347aad4cdf613c162088b80ba0c9f323c2a57a713b20",
+    "observation_id": "o-5423a378727fd8845aacfea0a32df282",
+    "output": "HEADLESS-2",
+    "screenshot_path": "/tmp/wf-rust-isolated-9gp6spwr/wf-computer-b096a31ea8901052/o-5423a378727fd8845aacfea0a32df282.png",
+    "sends_input": false,
+    "session_id": "s-56c7b28ad84730af1af2c016d9a22f91",
+    "status": "ok",
+    "timestamp": 1798694760.6747108,
+    "width": 1920,
+    "window_id": 5
+  },
+  "disabled_timeout": {
+    "action_executed": false,
+    "code": "UI_WAIT_TIMEOUT",
+    "retryable": false,
+    "status": "error"
+  },
+  "enabled": {
+    "control": {
+      "bounds": null,
+      "center": null,
+      "depth": 2,
+      "desktop_center": null,
+      "name": "Save",
+      "role": "button",
+      "states": [
+        "Enabled",
+        "Focusable",
+        "Sensitive",
+        "Showing",
+        "Visible"
+      ]
+    },
+    "focused_target": {
+      "id": 5,
+      "pid": 598181
+    },
+    "height": 1080,
+    "layout_version": "6a818e018c7d6bcfcf23347aad4cdf613c162088b80ba0c9f323c2a57a713b20",
+    "observation_id": "o-ec11111d7980e67ef386a6754f7c5c62",
+    "output": "HEADLESS-2",
+    "screenshot_path": "/tmp/wf-rust-isolated-9gp6spwr/wf-computer-b096a31ea8901052/o-ec11111d7980e67ef386a6754f7c5c62.png",
+    "sends_input": false,
+    "session_id": "s-56c7b28ad84730af1af2c016d9a22f91",
+    "status": "ok",
+    "timestamp": 1798694762.2153091,
+    "width": 1920,
+    "window_id": 5
+  },
+  "duplicate": {
+    "action_executed": false,
+    "code": "UI_CONTROL_AMBIGUOUS",
+    "retryable": false,
+    "status": "error"
+  },
+  "identity_mismatch": {
+    "action_executed": false,
+    "code": "UI_WINDOW_CHANGED",
+    "retryable": false,
+    "status": "error"
+  },
+  "window_closed": {
+    "action_executed": false,
+    "code": "UI_WINDOW_CHANGED",
+    "retryable": false,
+    "status": "error"
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "status": "passed",
+  "directory": "/tmp/wf-control-regressions-so8wq8e5",
+  "cancellation": [
+    {
+      "iteration": 0,
+      "replies": [
+        {
+          "code": "ACTION_CANCELLED",
+          "status": "error"
+        },
+        {
+          "code": "ACTION_CANCELLED",
+          "status": "error"
+        },
+        {
+          "status": "stopped"
+        }
+      ],
+      "text_unchanged": true
+    },
+    {
+      "iteration": 1,
+      "replies": [
+        {
+          "code": "ACTION_CANCELLED",
+          "status": "error"
+        },
+        {
+          "code": "ACTION_CANCELLED",
+          "status": "error"
+        },
+        {
+          "status": "stopped"
+        }
+      ],
+      "text_unchanged": true
+    },
+    {
+      "iteration": 2,
+      "replies": [
+        {
+          "code": "ACTION_CANCELLED",
+          "status": "error"
+        },
+        {
+          "code": "ACTION_CANCELLED",
+          "status": "error"
+        },
+        {
+          "status": "stopped"
+        }
+      ],
+      "text_unchanged": true
+    }
+  ],
+  "compositor_mismatch_rejected": true,
+  "display_runtime_aliases_blocked": true,
+  "rejected_focus_preserved_target": true,
+  "live_desktop_modified": false
+}

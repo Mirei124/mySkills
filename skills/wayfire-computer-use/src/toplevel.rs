@@ -17,14 +17,14 @@ use tokio::{
 const LIMIT: usize = 4 * 1024 * 1024;
 const TIMEOUT: Duration = Duration::from_secs(3);
 
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct FocusTarget {
     pub id: u64,
     pub pid: Option<u32>,
 }
 
-#[derive(Debug, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Geometry {
     pub x: f64,
     pub y: f64,
@@ -158,19 +158,119 @@ impl Ipc {
     }
 }
 
-pub async fn wait(
-    app_id: Option<&str>,
-    title: Option<&regex::Regex>,
-    focused: bool,
-    seconds: u64,
-) -> Result<Value> {
-    tokio::time::timeout(Duration::from_secs(seconds), async {
-        let mut ipc = Ipc::connect(None).await?;
+#[derive(Clone, Copy, Debug, Deserialize)]
+pub(crate) struct InputActivity {
+    generation: u64,
+    physical: u64,
+    unverified: u64,
+}
+
+impl InputActivity {
+    pub fn interruption(self, previous: Self) -> Option<&'static str> {
+        if self.generation != previous.generation
+            || self.physical < previous.physical
+            || self.unverified < previous.unverified
+        {
+            Some("input detector reset")
+        } else if self.physical > previous.physical {
+            Some("physical input")
+        } else if self.unverified > previous.unverified {
+            Some("unverified input")
+        } else {
+            None
+        }
+    }
+}
+
+pub(crate) async fn input_targets(pid: libc::pid_t, query: Value) -> Result<Vec<Option<u64>>> {
+    tokio::time::timeout(Duration::from_millis(150), async {
+        let mut ipc = Ipc::connect(Some(pid)).await?;
+        let response = ipc.call("computer-use/input-targets", query).await?;
+        let targets = response["targets"]
+            .as_array()
+            .context("INVALID_INPUT_TARGET_RESPONSE")?;
+        Ok::<_, anyhow::Error>(
+            targets
+                .iter()
+                .map(|target| target.as_u64().filter(|id| *id > 0))
+                .collect(),
+        )
+    })
+    .await
+    .context("INPUT_TARGET_TIMEOUT")?
+    .context("SCOPE_INPUT_TARGET_UNAVAILABLE")
+}
+
+pub(crate) async fn input_activity(pid: libc::pid_t) -> Result<InputActivity> {
+    tokio::time::timeout(Duration::from_millis(150), async {
+        let mut ipc = Ipc::connect(Some(pid)).await?;
+        let activity = ipc.call("computer-use/input-activity", json!({})).await?;
+        Ok(serde_json::from_value(activity)?)
+    })
+    .await
+    .context("INPUT_ACTIVITY_TIMEOUT")?
+}
+
+pub(crate) async fn focused_target(pid: libc::pid_t, output: &str) -> Result<FocusTarget> {
+    tokio::time::timeout(Duration::from_millis(150), async {
+        let mut ipc = Ipc::connect(Some(pid)).await?;
+        let views = ipc.views().await?;
+        let focused = ipc.call("window-rules/get-focused-view", json!({})).await?;
+        ensure!(focused["result"] == "ok", "FOCUS_GUARD_UNAVAILABLE");
+        let id = focused["info"]["id"]
+            .as_u64()
+            .context("FOCUS_GUARD_UNAVAILABLE")?;
+        let view = views
+            .iter()
+            .find(|view| view.id == id)
+            .context("FOCUS_GUARD_UNAVAILABLE")?;
+        ensure!(
+            view.activated
+                && view.output_name.as_deref() == Some(output)
+                && view.focusable
+                && !view.minimized,
+            "FOCUS_GUARD_TARGET_MISMATCH"
+        );
+        Ok(FocusTarget {
+            id: view.id,
+            pid: view.pid,
+        })
+    })
+    .await
+    .context("FOCUS_GUARD_TIMEOUT")?
+}
+
+#[derive(Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct WindowWait {
+    pub app_id: Option<String>,
+    pub title_regex: Option<String>,
+    pub focused: bool,
+    pub timeout: u64,
+}
+
+pub(crate) async fn wait(target: &WindowWait, expected_pid: Option<libc::pid_t>) -> Result<Value> {
+    ensure!(
+        target.app_id.is_some() != target.title_regex.is_some(),
+        "ONE_TOPLEVEL_MATCHER_REQUIRED"
+    );
+    ensure!(
+        (1..=120).contains(&target.timeout),
+        "INVALID_TOPLEVEL_TIMEOUT"
+    );
+    let title = target
+        .title_regex
+        .as_deref()
+        .map(regex::Regex::new)
+        .transpose()?;
+
+    tokio::time::timeout(Duration::from_secs(target.timeout), async {
+        let mut ipc = Ipc::connect(expected_pid).await?;
         loop {
             if let Some(view) = ipc.views().await?.into_iter().find(|v| {
-                app_id.is_none_or(|id| v.app_id == id)
-                    && title.is_none_or(|regex| regex.is_match(&v.title))
-                    && (!focused || v.activated)
+                target.app_id.as_ref().is_none_or(|id| v.app_id == *id)
+                    && title.as_ref().is_none_or(|regex| regex.is_match(&v.title))
+                    && (!target.focused || v.activated)
             }) {
                 return Ok(json!({"status":"ok","toplevel":view,"sends_input":false}));
             }
@@ -185,9 +285,9 @@ pub async fn mapped_views(pid: Option<libc::pid_t>) -> Result<Vec<Toplevel>> {
     Ipc::connect(pid).await?.views().await
 }
 
-pub async fn list() -> Result<Value> {
+pub async fn list(expected_pid: Option<libc::pid_t>) -> Result<Value> {
     tokio::time::timeout(TIMEOUT, async {
-        let views = mapped_views(None).await?;
+        let views = mapped_views(expected_pid).await?;
         Ok(json!({"status":"ok","backend":"wayfire-ipc","sends_input":false,"toplevels":views}))
     })
     .await
@@ -272,7 +372,7 @@ pub(crate) async fn focus(
     compositor_pid: libc::pid_t,
 ) -> Value {
     let sent = AtomicBool::new(false);
-    let result = tokio::time::timeout(TIMEOUT, async {
+    let operation = tokio::time::timeout(TIMEOUT, async {
         request_focus(
             &mut Ipc::connect(Some(compositor_pid)).await?,
             target,
@@ -281,10 +381,17 @@ pub(crate) async fn focus(
             cancel,
         )
         .await
-    })
-    .await
-    .context("TOPLEVEL_FOCUS_TIMEOUT")
-    .and_then(|value| value);
+    });
+    let result = tokio::select! {
+        biased;
+        _ = async {
+            let Some(cancel) = cancel else { return std::future::pending().await };
+            while !cancel.load(Ordering::Acquire) {
+                tokio::time::sleep(Duration::from_millis(10)).await;
+            }
+        } => Err(anyhow::anyhow!("ACTION_CANCELLED")),
+        value = operation => value.context("TOPLEVEL_FOCUS_TIMEOUT").and_then(|value| value),
+    };
     let may_have_executed = sent.load(Ordering::Acquire);
     match result {
         Ok(view) => {

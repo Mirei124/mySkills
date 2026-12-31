@@ -1,0 +1,102 @@
+{
+  "native_estimate": {
+    "clipboard": {
+      "eligible_payload": true,
+      "failure": null,
+      "max_code_points": 32768,
+      "max_utf8_bytes": 65536,
+      "requires_authorization": true
+    },
+    "code_points": 350,
+    "native": {
+      "deadline_ms": 30000,
+      "delay_within_deadline": false,
+      "eligible": true,
+      "failure": null,
+      "max_code_points": 10000,
+      "scheduled_delay_ms": 35000
+    },
+    "recommended_mode": "clipboard_if_authorized",
+    "sends_input": false,
+    "status": "ok",
+    "utf8_bytes": 350
+  },
+  "supplementary_estimate": {
+    "clipboard": {
+      "eligible_payload": true,
+      "failure": null,
+      "max_code_points": 32768,
+      "max_utf8_bytes": 65536,
+      "requires_authorization": true
+    },
+    "code_points": 2,
+    "native": {
+      "deadline_ms": 30000,
+      "delay_within_deadline": false,
+      "eligible": false,
+      "failure": "UNSUPPORTED_NON_BMP_TEXT",
+      "max_code_points": 10000,
+      "scheduled_delay_ms": null
+    },
+    "recommended_mode": "clipboard_if_authorized",
+    "sends_input": false,
+    "status": "ok",
+    "utf8_bytes": 8
+  },
+  "large_estimate": {
+    "clipboard": {
+      "eligible_payload": true,
+      "failure": null,
+      "max_code_points": 32768,
+      "max_utf8_bytes": 65536,
+      "requires_authorization": true
+    },
+    "code_points": 12608,
+    "native": {
+      "deadline_ms": 30000,
+      "delay_within_deadline": false,
+      "eligible": false,
+      "failure": "INVALID_TEXT",
+      "max_code_points": 10000,
+      "scheduled_delay_ms": null
+    },
+    "recommended_mode": "clipboard_if_authorized",
+    "sends_input": false,
+    "status": "ok",
+    "utf8_bytes": 14719
+  },
+  "oversized": {
+    "action_executed": false,
+    "code": "CLIPBOARD_TEXT_TOO_LARGE",
+    "retryable": false,
+    "status": "error"
+  },
+  "unauthorized_native_paste_refused": {
+    "action_executed": false,
+    "code": "UNSUPPORTED_NON_BMP_TEXT",
+    "retryable": false,
+    "status": "error"
+  },
+  "clipboard_preserved": true,
+  "verified_cli_code_points": 12608,
+  "verified_cli_utf8_bytes": 14719,
+  "verified_cli_seconds": 0.8415524290030589,
+  "verified_mcp_code_points": 12617,
+  "mcp_result": {
+    "action_executed": true,
+    "focused_target": {
+      "id": 5,
+      "pid": 645434
+    },
+    "height": 1080,
+    "layout_version": "6a818e018c7d6bcfcf23347aad4cdf613c162088b80ba0c9f323c2a57a713b20",
+    "observation_id": "o-ea89426456c79a0c5325814adc065046",
+    "output": "HEADLESS-2",
+    "request_id": "92db1ac4f3ce4eb38ecf5369cb8c8217",
+    "screenshot_path": "/tmp/wf-rust-isolated-adbz2mmw/wf-computer-b096a31ea8901052/o-ea89426456c79a0c5325814adc065046.png",
+    "session_id": "s-6bc613b90efadbdb50e35c234d0c93be",
+    "status": "ok",
+    "timestamp": 1798698762.7181706,
+    "width": 1920
+  }
+}

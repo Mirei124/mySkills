@@ -1,0 +1,426 @@
+{
+  "method": "scripted",
+  "model_calls": 0,
+  "output": "HEADLESS-2",
+  "resolution": [
+    1920,
+    1080
+  ],
+  "tasks": {
+    "gtk-edit-and-delayed-save-cli": {
+      "status": "passed",
+      "caller": "cli",
+      "seconds": 8.056,
+      "calls": 8,
+      "images": 7,
+      "wrong_targets": 0,
+      "recoveries": 0,
+      "failure": null,
+      "trace": [
+        {
+          "call": "start --output",
+          "status": "ready",
+          "error": null,
+          "image": true,
+          "ms": 1285.01
+        },
+        {
+          "call": "toplevel focus",
+          "status": "focused",
+          "error": null,
+          "image": true,
+          "ms": 699.84
+        },
+        {
+          "call": "click",
+          "status": "ok",
+          "error": null,
+          "image": true,
+          "ms": 728.13
+        },
+        {
+          "call": "type",
+          "status": "ok",
+          "error": null,
+          "image": true,
+          "ms": 2868.97
+        },
+        {
+          "call": "ui wait",
+          "status": "ok",
+          "error": null,
+          "image": true,
+          "ms": 738.64
+        },
+        {
+          "call": "observe_window",
+          "status": "ok",
+          "error": null,
+          "image": true,
+          "ms": 759.67
+        },
+        {
+          "call": "click_element",
+          "status": "ok",
+          "error": null,
+          "image": true,
+          "ms": 859.48
+        },
+        {
+          "call": "stop",
+          "status": "stopped",
+          "error": null,
+          "image": false,
+          "ms": 115.18
+        }
+      ]
+    },
+    "gtk-edit-and-delayed-save-mcp": {
+      "status": "passed",
+      "caller": "mcp",
+      "seconds": 7.563,
+      "calls": 8,
+      "images": 7,
+      "wrong_targets": 0,
+      "recoveries": 0,
+      "failure": null,
+      "trace": [
+        {
+          "call": "wayfire_start",
+          "status": "ready",
+          "error": null,
+          "image": true,
+          "ms": 1289.09
+        },
+        {
+          "call": "wayfire_toplevel_focus",
+          "status": "focused",
+          "error": null,
+          "image": true,
+          "ms": 884.72
+        },
+        {
+          "call": "wayfire_act",
+          "status": "ok",
+          "error": null,
+          "image": true,
+          "ms": 876.47
+        },
+        {
+          "call": "wayfire_act",
+          "status": "ok",
+          "error": null,
+          "image": true,
+          "ms": 1558.52
+        },
+        {
+          "call": "wayfire_ui_wait",
+          "status": "ok",
+          "error": null,
+          "image": true,
+          "ms": 709.11
+        },
+        {
+          "call": "wayfire_act",
+          "status": "ok",
+          "error": null,
+          "image": true,
+          "ms": 729.6
+        },
+        {
+          "call": "wayfire_act",
+          "status": "ok",
+          "error": null,
+          "image": true,
+          "ms": 827.26
+        },
+        {
+          "call": "wayfire_stop",
+          "status": "stopped",
+          "error": null,
+          "image": false,
+          "ms": 110.37
+        }
+      ]
+    },
+    "gtk-window-switch-and-recovery": {
+      "status": "passed",
+      "caller": "cli",
+      "seconds": 7.652,
+      "calls": 8,
+      "images": 6,
+      "wrong_targets": 0,
+      "recoveries": 1,
+      "failure": null,
+      "trace": [
+        {
+          "call": "start --output",
+          "status": "ready",
+          "error": null,
+          "image": true,
+          "ms": 1286.34
+        },
+        {
+          "call": "toplevel focus",
+          "status": "focused",
+          "error": null,
+          "image": true,
+          "ms": 653.05
+        },
+        {
+          "call": "click",
+          "status": "ok",
+          "error": null,
+          "image": true,
+          "ms": 702.86
+        },
+        {
+          "call": "type",
+          "status": "ok",
+          "error": null,
+          "image": true,
+          "ms": 2085.65
+        },
+        {
+          "call": "type",
+          "status": "error",
+          "error": "FOCUS_GUARD_TARGET_MISMATCH",
+          "image": false,
+          "ms": 10.19
+        },
+        {
+          "call": "toplevel focus",
+          "status": "focused",
+          "error": null,
+          "image": true,
+          "ms": 694.68
+        },
+        {
+          "call": "type",
+          "status": "ok",
+          "error": null,
+          "image": true,
+          "ms": 1897.78
+        },
+        {
+          "call": "stop",
+          "status": "stopped",
+          "error": null,
+          "image": false,
+          "ms": 108.73
+        }
+      ]
+    },
+    "dolphin-folder-navigation": {
+      "status": "passed",
+      "caller": "cli",
+      "seconds": 5.611,
+      "calls": 7,
+      "images": 5,
+      "wrong_targets": 0,
+      "recoveries": 0,
+      "failure": null,
+      "trace": [
+        {
+          "call": "start --output",
+          "status": "ready",
+          "error": null,
+          "image": true,
+          "ms": 1439.74
+        },
+        {
+          "call": "toplevel focus",
+          "status": "focused",
+          "error": null,
+          "image": true,
+          "ms": 840.14
+        },
+        {
+          "call": "keypress",
+          "status": "ok",
+          "error": null,
+          "image": true,
+          "ms": 882.79
+        },
+        {
+          "call": "type",
+          "status": "ok",
+          "error": null,
+          "image": true,
+          "ms": 897.07
+        },
+        {
+          "call": "keypress",
+          "status": "ok",
+          "error": null,
+          "image": true,
+          "ms": 888.8
+        },
+        {
+          "call": "toplevel wait",
+          "status": "ok",
+          "error": null,
+          "image": false,
+          "ms": 4.76
+        },
+        {
+          "call": "stop",
+          "status": "stopped",
+          "error": null,
+          "image": false,
+          "ms": 185.46
+        }
+      ]
+    },
+    "chromium-local-form": {
+      "status": "passed",
+      "caller": "cli",
+      "seconds": 5.338,
+      "calls": 9,
+      "images": 5,
+      "wrong_targets": 0,
+      "recoveries": 0,
+      "failure": null,
+      "trace": [
+        {
+          "call": "start --output",
+          "status": "ready",
+          "error": null,
+          "image": true,
+          "ms": 1235.3
+        },
+        {
+          "call": "toplevel focus",
+          "status": "focused",
+          "error": null,
+          "image": true,
+          "ms": 655.44
+        },
+        {
+          "call": "ui find",
+          "status": "ok",
+          "error": null,
+          "image": false,
+          "ms": 154.73
+        },
+        {
+          "call": "click",
+          "status": "ok",
+          "error": null,
+          "image": true,
+          "ms": 717.4
+        },
+        {
+          "call": "type",
+          "status": "ok",
+          "error": null,
+          "image": true,
+          "ms": 883.32
+        },
+        {
+          "call": "ui find",
+          "status": "ok",
+          "error": null,
+          "image": false,
+          "ms": 170.88
+        },
+        {
+          "call": "click",
+          "status": "ok",
+          "error": null,
+          "image": true,
+          "ms": 746.16
+        },
+        {
+          "call": "toplevel wait",
+          "status": "ok",
+          "error": null,
+          "image": false,
+          "ms": 5.32
+        },
+        {
+          "call": "stop",
+          "status": "stopped",
+          "error": null,
+          "image": false,
+          "ms": 166.41
+        }
+      ]
+    },
+    "electron-local-form": {
+      "status": "passed",
+      "caller": "cli",
+      "seconds": 5.141,
+      "calls": 9,
+      "images": 5,
+      "wrong_targets": 0,
+      "recoveries": 0,
+      "failure": null,
+      "trace": [
+        {
+          "call": "start --output",
+          "status": "ready",
+          "error": null,
+          "image": true,
+          "ms": 1233.17
+        },
+        {
+          "call": "toplevel focus",
+          "status": "focused",
+          "error": null,
+          "image": true,
+          "ms": 661.36
+        },
+        {
+          "call": "ui find",
+          "status": "ok",
+          "error": null,
+          "image": false,
+          "ms": 26.51
+        },
+        {
+          "call": "click",
+          "status": "ok",
+          "error": null,
+          "image": true,
+          "ms": 658.64
+        },
+        {
+          "call": "type",
+          "status": "ok",
+          "error": null,
+          "image": true,
+          "ms": 870.12
+        },
+        {
+          "call": "ui find",
+          "status": "ok",
+          "error": null,
+          "image": false,
+          "ms": 25.66
+        },
+        {
+          "call": "click",
+          "status": "ok",
+          "error": null,
+          "image": true,
+          "ms": 665.62
+        },
+        {
+          "call": "toplevel wait",
+          "status": "ok",
+          "error": null,
+          "image": false,
+          "ms": 5.52
+        },
+        {
+          "call": "stop",
+          "status": "stopped",
+          "error": null,
+          "image": false,
+          "ms": 147.34
+        }
+      ]
+    }
+  }
+}

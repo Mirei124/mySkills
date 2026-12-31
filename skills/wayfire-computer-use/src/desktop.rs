@@ -30,6 +30,10 @@ pub(crate) struct Compositor {
 impl Compositor {
     pub fn connect() -> Result<Self> {
         let connection = Connection::connect_to_env().context("WAYLAND_UNAVAILABLE")?;
+        Self::from_connection(connection)
+    }
+
+    pub(crate) fn from_connection(connection: Connection) -> Result<Self> {
         let backend = connection.backend();
         let fd = backend.poll_fd();
         let mut credentials = libc::ucred {
@@ -172,6 +176,7 @@ pub struct Desktop {
     pub queue: EventQueue<State>,
     pub connection: Connection,
     pub handles: BTreeMap<u32, wl_output::WlOutput>,
+    registry: wl_registry::WlRegistry,
     seat: Option<wl_seat::WlSeat>,
     pointer_manager: Option<zwlr_virtual_pointer_manager_v1::ZwlrVirtualPointerManagerV1>,
     keyboard_manager: Option<zwp_virtual_keyboard_manager_v1::ZwpVirtualKeyboardManagerV1>,
@@ -222,12 +227,26 @@ impl Desktop {
             queue,
             connection,
             handles,
+            registry,
             seat,
             pointer_manager,
             keyboard_manager,
             _logical: logical,
         })
     }
+    pub(crate) fn global<P: Proxy + 'static>(&self, version: u32) -> Option<P>
+    where
+        State: Dispatch<P, ()>,
+    {
+        bind(
+            &self.registry,
+            &self.state,
+            &self.queue.handle(),
+            version,
+            version,
+        )
+    }
+
     pub fn refresh(&mut self) -> Result<()> {
         roundtrip(
             &self.connection,
@@ -251,6 +270,8 @@ pub struct Input {
     context: xkb::Context,
     epoch: Instant,
 }
+pub(crate) const UNICODE_SETTLE: std::time::Duration = std::time::Duration::from_millis(50);
+
 impl Input {
     pub fn new(desktop: Desktop, output: u32) -> Result<Self> {
         let manager = desktop
@@ -377,7 +398,11 @@ impl Input {
         );
         self.sync()
     }
-    pub fn unicode(&mut self, character: char) -> Result<()> {
+    pub fn unicode(
+        &mut self,
+        character: char,
+        before_key: impl FnOnce() -> Result<()>,
+    ) -> Result<()> {
         let text = format!(
             "xkb_keymap {{ xkb_keycodes {{ include \"evdev+aliases(qwerty)\" }}; xkb_types {{ include \"complete\" }}; xkb_compatibility {{ include \"complete\" }}; xkb_symbols {{ include \"pc+us\" key <AC01> {{ [ U{:04X} ] }}; }}; }};",
             character as u32
@@ -391,10 +416,13 @@ impl Input {
         .context("KEYMAP_FAILED")?;
         self.upload(&map.get_as_string(xkb::KEYMAP_FORMAT_TEXT_V1))?;
         std::thread::sleep(Duration::from_millis(50));
-        self.key(30, true)?;
-        self.key(30, false)?;
+        let delivery = before_key().and_then(|()| {
+            self.key(30, true)?;
+            self.key(30, false)
+        });
         std::thread::sleep(Duration::from_millis(50));
         self.upload(&self.base.clone())?;
+        delivery?;
         self.modifiers(0)?;
         std::thread::sleep(Duration::from_millis(50));
         Ok(())

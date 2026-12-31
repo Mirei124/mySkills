@@ -1,0 +1,48 @@
+{
+  "focused": {
+    "backend": "wayfire-ipc",
+    "focus_confirmed": true,
+    "focus_request_may_have_executed": true,
+    "focused_target": {
+      "id": 5,
+      "pid": 598181
+    },
+    "height": 1080,
+    "layout_version": "6a818e018c7d6bcfcf23347aad4cdf613c162088b80ba0c9f323c2a57a713b20",
+    "observation_id": "o-5ae88919a9b359624ad8f8507e8991e3",
+    "output": "HEADLESS-2",
+    "screenshot_path": "/tmp/wf-rust-isolated-9gp6spwr/wf-computer-b096a31ea8901052/o-5ae88919a9b359624ad8f8507e8991e3.png",
+    "sends_input": false,
+    "session_id": "s-7843fe055c31cd9f022d17853e11f6f3",
+    "status": "focused",
+    "timestamp": 1798694738.762488,
+    "toplevel": {
+      "activated": true,
+      "app_id": "desktop_fixture.py",
+      "base_geometry": {
+        "height": 489.0,
+        "width": 752.0,
+        "x": 74.0,
+        "y": 77.0
+      },
+      "focusable": true,
+      "fullscreen": false,
+      "geometry": {
+        "height": 437.0,
+        "width": 700.0,
+        "x": 100.0,
+        "y": 100.0
+      },
+      "id": 5,
+      "minimized": false,
+      "output_id": 1,
+      "output_name": "HEADLESS-2",
+      "pid": 598181,
+      "title": "Wayfire Computer Use Test 20abc390e531c7dc"
+    },
+    "width": 1920
+  },
+  "wrong_output": "Error executing tool wayfire_toplevel_focus: {\"code\": \"TOPLEVEL_OUTPUT_MISMATCH\", \"focus_confirmed\": false, \"focus_request_may_have_executed\": false, \"observation_id\": \"o-57c489bef4863cdcf5fec2da2bf29f9e\", \"retryable\": false, \"sends_input\": false, \"session_id\": \"s-7843fe055c31cd9f022d17853e11f6f3\", \"status\": \"error\"}",
+  "uncertain": "Error executing tool wayfire_toplevel_focus: {\"backend\": \"wayfire-ipc\", \"code\": \"CAPTURE_TIMEOUT\", \"focus_confirmed\": true, \"focus_request_may_have_executed\": true, \"observation_id\": null, \"recovery\": [[\"stop\"], [\"start\", \"--output\", \"<output>\"], [\"toplevel\", \"list\"], [\"toplevel\", \"focus\", \"--id\", \"<window-id>\"], [\"act\", \"--latest\"]], \"recovery_screenshot_action\": {\"type\": \"screenshot\"}, \"retryable\": false, \"sends_input\": false, \"session_id\": \"s-7843fe055c31cd9f022d17853e11f6f3\", \"status\": \"error\", \"toplevel\": {\"activated\": true, \"app_id\": \"desktop_fixture.py\", \"base_geometry\": {\"height\": 489.0, \"width\": 752.0, \"x\": 74.0, \"y\": 77.0}, \"focusable\": true, \"fullscreen\": false, \"geometry\": {\"height\": 437.0, \"width\": 700.0, \"x\": 100.0, \"y\": 100.0}, \"id\": 5, \"minimized\": false, \"output_id\": 1, \"output_name\": \"HEADLESS-2\", \"pid\": 598181, \"title\": \"Wayfire Computer Use Test 20abc390e531c7dc\"}}",
+  "stale": "Error executing tool wayfire_act: {\"action_executed\": false, \"code\": \"STALE_OBSERVATION\", \"recovery\": [[\"stop\"], [\"start\", \"--output\", \"<output>\"], [\"toplevel\", \"list\"], [\"toplevel\", \"focus\", \"--id\", \"<window-id>\"], [\"act\", \"--latest\"]], \"recovery_screenshot_action\": {\"type\": \"screenshot\"}, \"request_id\": \"cdea227fdf8d45c89f3585c773b2c994\", \"retryable\": false, \"status\": \"error\"}"
+}

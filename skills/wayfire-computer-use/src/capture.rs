@@ -1,12 +1,13 @@
+use crate::action::Region;
 use anyhow::{Context, Result, bail, ensure};
 use pipewire::{self as pw, properties::properties, spa};
 use std::{
     fs::OpenOptions,
-    io::BufWriter,
+    io::{BufReader, BufWriter},
     os::{fd::OwnedFd, unix::fs::OpenOptionsExt},
     path::Path,
     sync::{
-        Arc, Mutex,
+        Arc, Condvar, Mutex,
         atomic::{AtomicBool, Ordering},
     },
     thread,
@@ -28,6 +29,100 @@ struct Shared {
     stability: Option<Stability>,
 }
 
+#[derive(Default)]
+struct FrameQueue {
+    state: Mutex<Shared>,
+    changed: Condvar,
+}
+
+impl FrameQueue {
+    fn fail(&self, code: String) {
+        self.state.lock().unwrap().error = Some(code);
+        self.changed.notify_all();
+    }
+}
+
+pub(crate) struct FrameRule {
+    pub frames: u8,
+    pub region: Option<Region>,
+    pub change: Option<PixelReference>,
+}
+
+impl FrameRule {
+    pub fn stable(frames: u8, region: Option<Region>) -> Self {
+        Self {
+            frames,
+            region,
+            change: None,
+        }
+    }
+}
+
+pub(crate) struct PixelReference {
+    source: (u32, u32),
+    view: Option<crate::image_view::Transform>,
+    region: Region,
+    pixels: Vec<u8>,
+}
+
+impl PixelReference {
+    pub fn read(
+        path: &Path,
+        region: Region,
+        source: (u32, u32),
+        view: Option<crate::image_view::Transform>,
+    ) -> Result<Self> {
+        let dimensions = view.map_or(source, |view| view.dimensions());
+        region.validate(dimensions.0, dimensions.1)?;
+        let decoder = png::Decoder::new(BufReader::new(
+            std::fs::File::open(path).context("OBSERVATION_IMAGE_UNAVAILABLE")?,
+        ));
+        let mut reader = decoder.read_info()?;
+        let info = reader.info();
+        ensure!(
+            (info.width, info.height) == dimensions
+                && info.color_type == png::ColorType::Rgb
+                && info.bit_depth == png::BitDepth::Eight,
+            "OBSERVATION_IMAGE_UNAVAILABLE"
+        );
+        let mut decoded = vec![
+            0;
+            reader
+                .output_buffer_size()
+                .context("OBSERVATION_IMAGE_UNAVAILABLE")?
+        ];
+        reader.next_frame(&mut decoded)?;
+        let mut pixels = Vec::with_capacity(region.width as usize * region.height as usize * 3);
+        for y in region.y..region.y + region.height {
+            let start = (y as usize * dimensions.0 as usize + region.x as usize) * 3;
+            pixels.extend_from_slice(&decoded[start..start + region.width as usize * 3]);
+        }
+        Ok(Self {
+            source,
+            view,
+            region,
+            pixels,
+        })
+    }
+
+    fn differs(&self, frame: &Frame) -> Option<bool> {
+        if self.source != (frame.width, frame.height) {
+            return None;
+        }
+        let mut expected = self.pixels.chunks_exact(3);
+        for y in self.region.y..self.region.y + self.region.height {
+            for x in self.region.x..self.region.x + self.region.width {
+                let (x, y) = self.view.map_or((x, y), |view| view.source_point(x, y));
+                let offset = (y as usize * frame.width as usize + x as usize) * 3;
+                if expected.next()? != &frame.pixels[offset..offset + 3] {
+                    return Some(true);
+                }
+            }
+        }
+        Some(false)
+    }
+}
+
 struct Stability {
     started: Instant,
     after: i64,
@@ -35,6 +130,10 @@ struct Stability {
     count: u8,
     matched: Option<Arc<Frame>>,
     missing_timestamp: bool,
+    region: Option<Region>,
+    last_region_frame: Option<Arc<Frame>>,
+    invalid_region: bool,
+    change: Option<PixelReference>,
 }
 
 impl Stability {
@@ -48,6 +147,34 @@ impl Stability {
         };
         if pts < self.after {
             self.count = 0;
+            return;
+        }
+        if let Some(reference) = &self.change {
+            match reference.differs(frame) {
+                Some(true) => self.matched = Some(frame.clone()),
+                Some(false) => {}
+                None => self.invalid_region = true,
+            }
+            return;
+        }
+        if let Some(region) = self.region {
+            if region.validate(frame.width, frame.height).is_err() {
+                self.invalid_region = true;
+                return;
+            }
+            let last = self.last_region_frame.as_deref();
+            if last.is_some_and(|last| last.pts >= Some(pts)) {
+                return;
+            }
+            self.count = if last.is_some_and(|last| region_identical(region, last, frame)) {
+                self.count + 1
+            } else {
+                1
+            };
+            self.last_region_frame = Some(frame.clone());
+            if self.count == self.required {
+                self.matched = Some(frame.clone());
+            }
             return;
         }
         let identical = previous.is_some_and(|p| {
@@ -65,16 +192,30 @@ impl Stability {
         }
     }
 }
+fn region_identical(region: Region, first: &Frame, second: &Frame) -> bool {
+    if (first.width, first.height) != (second.width, second.height) {
+        return false;
+    }
+    let stride = first.width as usize * 3;
+    let left = region.x as usize * 3;
+    let right = left + region.width as usize * 3;
+    (region.y..region.y + region.height).all(|row| {
+        let start = row as usize * stride;
+        first.pixels[start + left..start + right] == second.pixels[start + left..start + right]
+    })
+}
+
 pub struct Capture {
-    shared: Arc<Mutex<Shared>>,
+    shared: Arc<FrameQueue>,
     stop: Arc<AtomicBool>,
     thread: Option<thread::JoinHandle<()>>,
     output_gate: Mutex<()>,
+    paused: AtomicBool,
 }
 struct Data {
     streaming: bool,
     format: spa::param::video::VideoInfoRaw,
-    shared: Arc<Mutex<Shared>>,
+    shared: Arc<FrameQueue>,
 }
 pub fn monotonic_ns() -> i64 {
     let mut time = libc::timespec {
@@ -91,13 +232,13 @@ pub fn monotonic_ns() -> i64 {
 }
 impl Capture {
     pub fn new(fd: OwnedFd, node: u32) -> Self {
-        let shared = Arc::new(Mutex::new(Shared::default()));
+        let shared = Arc::new(FrameQueue::default());
         let stop = Arc::new(AtomicBool::new(false));
         let worker_shared = shared.clone();
         let worker_stop = stop.clone();
         let thread = thread::spawn(move || {
             if let Err(error) = run(fd, node, worker_shared.clone(), worker_stop) {
-                worker_shared.lock().unwrap().error = Some(error.to_string());
+                worker_shared.fail(error.to_string());
             }
         });
         Self {
@@ -105,10 +246,11 @@ impl Capture {
             stop,
             thread: Some(thread),
             output_gate: Mutex::new(()),
+            paused: AtomicBool::new(false),
         }
     }
     pub fn permanent_error(&self) -> Option<String> {
-        self.shared.lock().unwrap().error.clone()
+        self.shared.state.lock().unwrap().error.clone()
     }
 
     pub fn check(&self) -> Result<()> {
@@ -119,8 +261,22 @@ impl Capture {
         Ok(())
     }
     pub fn cancel(&self) {
+        let _state = self.shared.state.lock().unwrap();
         self.stop.store(true, Ordering::Release);
+        self.shared.changed.notify_all();
     }
+    pub fn set_paused(&self, paused: bool) {
+        let _state = self.shared.state.lock().unwrap();
+        self.paused.store(paused, Ordering::Release);
+        self.shared.changed.notify_all();
+    }
+
+    fn check_wait(&self) -> Result<()> {
+        ensure!(!self.stop.load(Ordering::Acquire), "ACTION_CANCELLED");
+        ensure!(!self.paused.load(Ordering::Acquire), "ACTION_PAUSED");
+        Ok(())
+    }
+
     pub fn synchronize(&self) {
         drop(self.output_gate.lock().unwrap());
     }
@@ -128,57 +284,104 @@ impl Capture {
         self.observe_stable(path, after, 1)
     }
     pub fn observe_stable(&self, path: &Path, after: i64, required: u8) -> Result<(u32, u32)> {
+        self.observe_until(path, after, FrameRule::stable(required, None), None, None)
+            .map(|(width, height, _)| (width, height))
+    }
+
+    pub fn observe_until(
+        &self,
+        path: &Path,
+        after: i64,
+        rule: FrameRule,
+        view: Option<crate::image_view::Transform>,
+        deadline: Option<Instant>,
+    ) -> Result<(u32, u32, (Duration, Duration))> {
         ensure!(after >= 0, "CLOCK_UNAVAILABLE");
         let started = Instant::now();
-        if required > 1 {
-            let mut shared = self.shared.lock().unwrap();
+        let wait_for_condition = rule.frames > 1 || rule.change.is_some();
+        if wait_for_condition {
+            let mut shared = self.shared.state.lock().unwrap();
             ensure!(shared.stability.is_none(), "STABILITY_WAIT_IN_PROGRESS");
             shared.stability = Some(Stability {
                 started,
                 after,
-                required,
+                required: rule.frames,
                 count: 0,
                 matched: None,
                 missing_timestamp: false,
+                region: rule.region,
+                last_region_frame: None,
+                invalid_region: false,
+                change: rule.change,
             });
         }
-        let frame = self.wait_frame(started, after, required > 1);
-        if required > 1 {
-            self.shared.lock().unwrap().stability = None;
+        let frame = self.wait_frame(started, after, wait_for_condition, deadline);
+        if wait_for_condition {
+            self.shared.state.lock().unwrap().stability = None;
         }
         let frame = frame?;
+        let waited = started.elapsed();
         let _gate = self.output_gate.lock().unwrap();
-        ensure!(!self.stop.load(Ordering::Acquire), "ACTION_CANCELLED");
-        write_png(path, frame.width, frame.height, &frame.pixels)?;
-        Ok((frame.width, frame.height))
+        self.check_wait()?;
+        ensure!(
+            deadline.is_none_or(|deadline| Instant::now() < deadline),
+            "UI_WAIT_TIMEOUT"
+        );
+        let encoding = Instant::now();
+        let dimensions = (frame.width, frame.height);
+        if let Some(view) = view {
+            let (width, height) = view.dimensions();
+            let pixels = view.pixels(dimensions, &frame.pixels)?;
+            write_png(path, width, height, &pixels)?;
+        } else {
+            write_png(path, frame.width, frame.height, &frame.pixels)?;
+        }
+        let encoded = encoding.elapsed();
+        ensure!(
+            deadline.is_none_or(|deadline| Instant::now() < deadline),
+            "UI_WAIT_TIMEOUT"
+        );
+        Ok((frame.width, frame.height, (waited, encoded)))
     }
 
-    fn wait_frame(&self, started: Instant, after: i64, stable: bool) -> Result<Arc<Frame>> {
+    fn wait_frame(
+        &self,
+        started: Instant,
+        after: i64,
+        stable: bool,
+        deadline: Option<Instant>,
+    ) -> Result<Arc<Frame>> {
+        let end = deadline.unwrap_or(started + Duration::from_secs(8));
+        let timeout_code = if deadline.is_some() {
+            "UI_WAIT_TIMEOUT"
+        } else {
+            "CAPTURE_TIMEOUT"
+        };
+        let mut state = self.shared.state.lock().unwrap();
         loop {
-            ensure!(!self.stop.load(Ordering::Acquire), "ACTION_CANCELLED");
-            ensure!(
-                started.elapsed() < Duration::from_secs(8),
-                "CAPTURE_TIMEOUT"
-            );
-            {
-                let state = self.shared.lock().unwrap();
-                if let Some(error) = &state.error {
-                    bail!("{error}");
-                }
-                if stable {
-                    let run = state.stability.as_ref().context("STABILITY_WAIT_ENDED")?;
-                    ensure!(!run.missing_timestamp, "FRAME_TIMESTAMP_UNAVAILABLE");
-                    if let Some(frame) = &run.matched {
-                        return Ok(frame.clone());
-                    }
-                } else if let Some(frame) = &state.frame
-                    && frame.received >= started
-                    && frame.pts.context("FRAME_TIMESTAMP_UNAVAILABLE")? >= after
-                {
+            self.check_wait()?;
+            ensure!(Instant::now() < end, "{timeout_code}");
+            if let Some(error) = &state.error {
+                bail!("{error}");
+            }
+            if stable {
+                let run = state.stability.as_ref().context("STABILITY_WAIT_ENDED")?;
+                ensure!(!run.invalid_region, "LAYOUT_CHANGED");
+                ensure!(!run.missing_timestamp, "FRAME_TIMESTAMP_UNAVAILABLE");
+                if let Some(frame) = &run.matched {
                     return Ok(frame.clone());
                 }
+            } else if let Some(frame) = &state.frame
+                && frame.received >= started
+                && frame.pts.context("FRAME_TIMESTAMP_UNAVAILABLE")? >= after
+            {
+                return Ok(frame.clone());
             }
-            thread::sleep(Duration::from_millis(10));
+            (state, _) = self
+                .shared
+                .changed
+                .wait_timeout(state, end.saturating_duration_since(Instant::now()))
+                .unwrap();
         }
     }
 }
@@ -204,7 +407,7 @@ fn write_png(path: &Path, width: u32, height: u32, pixels: &[u8]) -> Result<()> 
     writer.finish()?;
     Ok(())
 }
-fn run(fd: OwnedFd, node: u32, shared: Arc<Mutex<Shared>>, stop: Arc<AtomicBool>) -> Result<()> {
+fn run(fd: OwnedFd, node: u32, shared: Arc<FrameQueue>, stop: Arc<AtomicBool>) -> Result<()> {
     pw::init();
     let mainloop = pw::main_loop::MainLoopRc::new(None)?;
     let context = pw::context::ContextRc::new(&mainloop, None)?;
@@ -226,7 +429,7 @@ fn run(fd: OwnedFd, node: u32, shared: Arc<Mutex<Shared>>, stop: Arc<AtomicBool>
                 data.streaming = true;
             }
             if matches!(new, pw::stream::StreamState::Unconnected) && data.streaming {
-                data.shared.lock().unwrap().error = Some("CAPTURE_ENDED".into());
+                data.shared.fail("CAPTURE_ENDED".into());
             }
             if let pw::stream::StreamState::Error(detail) = new {
                 let detail: String = detail
@@ -234,8 +437,7 @@ fn run(fd: OwnedFd, node: u32, shared: Arc<Mutex<Shared>>, stop: Arc<AtomicBool>
                     .filter(|c| !c.is_control())
                     .take(512)
                     .collect();
-                data.shared.lock().unwrap().error =
-                    Some(format!("PIPEWIRE_STREAM_ERROR: {detail}"));
+                data.shared.fail(format!("PIPEWIRE_STREAM_ERROR: {detail}"));
             }
         })
         .param_changed(|stream, data, id, param| {
@@ -243,11 +445,11 @@ fn run(fd: OwnedFd, node: u32, shared: Arc<Mutex<Shared>>, stop: Arc<AtomicBool>
                 && let Some(param) = param
             {
                 if data.format.parse(param).is_err() {
-                    data.shared.lock().unwrap().error = Some("UNSUPPORTED_FRAME_FORMAT".into());
+                    data.shared.fail("UNSUPPORTED_FRAME_FORMAT".into());
                     return;
                 }
                 if let Err(error) = request_header(stream) {
-                    data.shared.lock().unwrap().error = Some(error.to_string());
+                    data.shared.fail(error.to_string());
                 }
             }
         })
@@ -263,13 +465,14 @@ fn run(fd: OwnedFd, node: u32, shared: Arc<Mutex<Shared>>, stop: Arc<AtomicBool>
             match result {
                 Ok(frame) => {
                     let frame = Arc::new(frame);
-                    let mut state = data.shared.lock().unwrap();
+                    let mut state = data.shared.state.lock().unwrap();
                     let previous = state.frame.replace(frame.clone());
                     if let Some(run) = &mut state.stability {
                         run.record(&frame, previous.as_deref());
                     }
+                    data.shared.changed.notify_all();
                 }
-                Err(error) => data.shared.lock().unwrap().error = Some(error.to_string()),
+                Err(error) => data.shared.fail(error.to_string()),
             }
         })
         .register()?;
@@ -472,6 +675,10 @@ mod tests {
             count: 0,
             matched: None,
             missing_timestamp: false,
+            region: None,
+            last_region_frame: None,
+            invalid_region: false,
+            change: None,
         };
         let mut last = None;
         for (pts, pixel, expected) in [
@@ -498,6 +705,48 @@ mod tests {
         }
     }
     #[test]
+    fn regional_stability_ignores_outside_motion_and_duplicate_samples() {
+        let started = Instant::now();
+        let mut run = Stability {
+            started,
+            after: 10,
+            required: 3,
+            count: 0,
+            matched: None,
+            missing_timestamp: false,
+            region: Some(Region {
+                x: 1,
+                y: 0,
+                width: 1,
+                height: 1,
+            }),
+            last_region_frame: None,
+            invalid_region: false,
+            change: None,
+        };
+        for (pts, outside, inside, expected) in [
+            (9, 0, 0, 0),
+            (10, 1, 0, 1),
+            (11, 2, 0, 2),
+            (11, 3, 3, 2),
+            (12, 4, 4, 1),
+            (13, 5, 4, 2),
+            (14, 6, 4, 3),
+        ] {
+            let frame = Arc::new(Frame {
+                received: started,
+                pts: Some(pts),
+                pixels: [outside; 3].into_iter().chain([inside; 3]).collect(),
+                width: 2,
+                height: 1,
+            });
+            run.record(&frame, None);
+            assert_eq!(run.count, expected);
+            assert_eq!(run.matched.is_some(), expected == 3);
+        }
+    }
+
+    #[test]
     fn png_round_trip_preserves_rgb() {
         let path = std::env::temp_dir().join(format!(
             "wf-rgb-{}-{}.png",
@@ -517,10 +766,11 @@ mod tests {
     #[test]
     fn cancelled_capture_never_creates_an_output() {
         let capture = Capture {
-            shared: Arc::new(Mutex::new(Shared::default())),
+            shared: Arc::new(FrameQueue::default()),
             stop: Arc::new(AtomicBool::new(false)),
             thread: None,
             output_gate: Mutex::new(()),
+            paused: AtomicBool::new(false),
         };
         let path = std::env::temp_dir().join(format!(
             "wf-cancel-{}-{}.png",

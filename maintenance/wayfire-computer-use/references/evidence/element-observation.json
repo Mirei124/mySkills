@@ -1,0 +1,458 @@
+{
+  "stale_observation": {
+    "action_executed": false,
+    "code": "STALE_OBSERVATION",
+    "recovery": [
+      [
+        "stop"
+      ],
+      [
+        "start",
+        "--output",
+        "<output>"
+      ],
+      [
+        "toplevel",
+        "list"
+      ],
+      [
+        "toplevel",
+        "focus",
+        "--id",
+        "<window-id>"
+      ],
+      [
+        "act",
+        "--latest"
+      ]
+    ],
+    "recovery_screenshot_action": {
+      "type": "screenshot"
+    },
+    "request_id": "033ad0b8d8fb4e1099fba6d4a874854d",
+    "retryable": false,
+    "status": "error"
+  },
+  "stale_reference": {
+    "action_executed": false,
+    "code": "STALE_ELEMENT_REFERENCE",
+    "request_id": "adc4ebf3b9f6412a9524e9d76dbc34ae",
+    "retryable": false,
+    "status": "error"
+  },
+  "joint_observation": {
+    "action_executed": false,
+    "controls": [
+      {
+        "bounds": {
+          "height": 489,
+          "width": 752,
+          "x": 74,
+          "y": 77
+        },
+        "center": {
+          "x": 450,
+          "y": 321
+        },
+        "depth": 0,
+        "desktop_center": {
+          "x": 2370,
+          "y": 321
+        },
+        "name": "Wayfire Computer Use Test 4f8b28c985b72d2a",
+        "role": "frame",
+        "states": [
+          "Active",
+          "Enabled",
+          "Resizable",
+          "Sensitive",
+          "Showing",
+          "Visible"
+        ]
+      },
+      {
+        "bounds": {
+          "height": 37,
+          "width": 700,
+          "x": 100,
+          "y": 100
+        },
+        "center": {
+          "x": 450,
+          "y": 118
+        },
+        "depth": 1,
+        "desktop_center": {
+          "x": 2370,
+          "y": 118
+        },
+        "name": "",
+        "role": "panel",
+        "states": [
+          "Enabled",
+          "Sensitive",
+          "Showing",
+          "Visible"
+        ]
+      },
+      {
+        "bounds": {
+          "height": 28,
+          "width": 28,
+          "x": 768,
+          "y": 104
+        },
+        "center": {
+          "x": 782,
+          "y": 118
+        },
+        "depth": 2,
+        "desktop_center": {
+          "x": 2702,
+          "y": 118
+        },
+        "name": "",
+        "role": "filler",
+        "states": [
+          "Enabled",
+          "Horizontal",
+          "Sensitive",
+          "Showing",
+          "Visible"
+        ]
+      },
+      {
+        "bounds": null,
+        "center": null,
+        "depth": 3,
+        "desktop_center": null,
+        "name": "",
+        "role": "separator",
+        "states": [
+          "Enabled",
+          "Sensitive",
+          "Vertical"
+        ]
+      },
+      {
+        "bounds": {
+          "height": 28,
+          "width": 28,
+          "x": 768,
+          "y": 104
+        },
+        "center": {
+          "x": 782,
+          "y": 118
+        },
+        "depth": 3,
+        "desktop_center": {
+          "x": 2702,
+          "y": 118
+        },
+        "element_ref": "e-b1f83c6b849857f8bd9c424b4605ce34",
+        "name": "Close",
+        "role": "button",
+        "states": [
+          "Enabled",
+          "Sensitive",
+          "Showing",
+          "Visible"
+        ]
+      },
+      {
+        "bounds": {
+          "height": 19,
+          "width": 368,
+          "x": 266,
+          "y": 108
+        },
+        "center": {
+          "x": 450,
+          "y": 117
+        },
+        "depth": 2,
+        "desktop_center": {
+          "x": 2370,
+          "y": 117
+        },
+        "name": "",
+        "role": "filler",
+        "states": [
+          "Enabled",
+          "Sensitive",
+          "Showing",
+          "Vertical",
+          "Visible"
+        ]
+      },
+      {
+        "bounds": {
+          "height": 19,
+          "width": 368,
+          "x": 266,
+          "y": 108
+        },
+        "center": {
+          "x": 450,
+          "y": 117
+        },
+        "depth": 3,
+        "desktop_center": {
+          "x": 2370,
+          "y": 117
+        },
+        "name": "Wayfire Computer Use Test 4f8b28c985b72d2a",
+        "role": "label",
+        "states": [
+          "Enabled",
+          "MultiLine",
+          "Sensitive",
+          "Showing",
+          "Visible"
+        ]
+      },
+      {
+        "bounds": null,
+        "center": null,
+        "depth": 3,
+        "desktop_center": null,
+        "name": "",
+        "role": "label",
+        "states": [
+          "Enabled",
+          "MultiLine",
+          "Sensitive"
+        ]
+      },
+      {
+        "bounds": {
+          "height": 352,
+          "width": 652,
+          "x": 124,
+          "y": 161
+        },
+        "center": {
+          "x": 450,
+          "y": 337
+        },
+        "depth": 1,
+        "desktop_center": {
+          "x": 2370,
+          "y": 337
+        },
+        "name": "",
+        "role": "filler",
+        "states": [
+          "Enabled",
+          "Sensitive",
+          "Showing",
+          "Vertical",
+          "Visible"
+        ]
+      },
+      {
+        "bounds": {
+          "height": 19,
+          "width": 652,
+          "x": 124,
+          "y": 161
+        },
+        "center": {
+          "x": 450,
+          "y": 170
+        },
+        "depth": 2,
+        "desktop_center": {
+          "x": 2370,
+          "y": 170
+        },
+        "name": "Dedicated input test window",
+        "role": "label",
+        "states": [
+          "Enabled",
+          "MultiLine",
+          "Sensitive",
+          "Showing",
+          "Visible"
+        ]
+      },
+      {
+        "bounds": {
+          "height": 34,
+          "width": 652,
+          "x": 124,
+          "y": 196
+        },
+        "center": {
+          "x": 450,
+          "y": 213
+        },
+        "depth": 2,
+        "desktop_center": {
+          "x": 2370,
+          "y": 213
+        },
+        "name": "",
+        "role": "text",
+        "states": [
+          "Editable",
+          "Enabled",
+          "Focusable",
+          "Sensitive",
+          "Showing",
+          "SingleLine",
+          "Visible"
+        ]
+      },
+      {
+        "bounds": {
+          "height": 19,
+          "width": 652,
+          "x": 124,
+          "y": 246
+        },
+        "center": {
+          "x": 450,
+          "y": 255
+        },
+        "depth": 2,
+        "desktop_center": {
+          "x": 2370,
+          "y": 255
+        },
+        "name": "Capture test frame 70",
+        "role": "label",
+        "states": [
+          "Enabled",
+          "MultiLine",
+          "Sensitive",
+          "Showing",
+          "Visible"
+        ]
+      },
+      {
+        "bounds": {
+          "height": 34,
+          "width": 652,
+          "x": 124,
+          "y": 281
+        },
+        "center": {
+          "x": 450,
+          "y": 298
+        },
+        "depth": 2,
+        "desktop_center": {
+          "x": 2370,
+          "y": 298
+        },
+        "element_ref": "e-804add772b2513779faa96b5d4af8204",
+        "name": "Verify location",
+        "role": "button",
+        "states": [
+          "Enabled",
+          "Focusable",
+          "Sensitive",
+          "Showing",
+          "Visible"
+        ]
+      },
+      {
+        "bounds": null,
+        "center": null,
+        "depth": 2,
+        "desktop_center": null,
+        "name": "Verify location",
+        "role": "button",
+        "states": [
+          "Enabled",
+          "Focusable",
+          "Sensitive"
+        ]
+      }
+    ],
+    "controls_truncated": false,
+    "focused_target": {
+      "id": 5,
+      "pid": 613920
+    },
+    "height": 1080,
+    "layout_version": "6a818e018c7d6bcfcf23347aad4cdf613c162088b80ba0c9f323c2a57a713b20",
+    "observation_id": "o-66c154e991a314a4e7523a3133f0d8a1",
+    "output": "HEADLESS-2",
+    "request_id": "f1b34f1cd27148f5970f4e6e9f8f877a",
+    "screenshot_path": "/tmp/wf-rust-isolated-haz0z1wd/wf-computer-b096a31ea8901052/o-66c154e991a314a4e7523a3133f0d8a1.png",
+    "session_id": "s-b9f548a887482670ac99107e322eacb7",
+    "status": "ok",
+    "timestamp": 1798695946.4729898,
+    "width": 1920,
+    "window": {
+      "activated": true,
+      "app_id": "desktop_fixture.py",
+      "base_geometry": {
+        "height": 489.0,
+        "width": 752.0,
+        "x": 74.0,
+        "y": 77.0
+      },
+      "focusable": true,
+      "fullscreen": false,
+      "geometry": {
+        "height": 437.0,
+        "width": 700.0,
+        "x": 100.0,
+        "y": 100.0
+      },
+      "id": 5,
+      "minimized": false,
+      "output_id": 1,
+      "output_name": "HEADLESS-2",
+      "pid": 613920,
+      "title": "Wayfire Computer Use Test 4f8b28c985b72d2a"
+    },
+    "window_focused": true
+  },
+  "verified_click": {
+    "action_executed": true,
+    "focused_target": {
+      "id": 5,
+      "pid": 613920
+    },
+    "height": 1080,
+    "layout_version": "6a818e018c7d6bcfcf23347aad4cdf613c162088b80ba0c9f323c2a57a713b20",
+    "observation_id": "o-8effce470b9d0d8f15b11ba7a7ab4ca8",
+    "output": "HEADLESS-2",
+    "request_id": "dfc318c4a8db4766ac19171ec2b83756",
+    "screenshot_path": "/tmp/wf-rust-isolated-haz0z1wd/wf-computer-b096a31ea8901052/o-8effce470b9d0d8f15b11ba7a7ab4ca8.png",
+    "session_id": "s-52b373acf71f21b668ca71572dbfb50a",
+    "status": "ok",
+    "timestamp": 1798695950.8670733,
+    "width": 1920
+  },
+  "coordinate_click": {
+    "action_executed": true,
+    "focused_target": {
+      "id": 5,
+      "pid": 613920
+    },
+    "height": 1080,
+    "layout_version": "6a818e018c7d6bcfcf23347aad4cdf613c162088b80ba0c9f323c2a57a713b20",
+    "observation_id": "o-0d5105747e377056a957422fef437638",
+    "output": "HEADLESS-2",
+    "request_id": "a01c936b80174c02b271648b5f29329b",
+    "screenshot_path": "/tmp/wf-rust-isolated-haz0z1wd/wf-computer-b096a31ea8901052/o-0d5105747e377056a957422fef437638.png",
+    "session_id": "s-b9f548a887482670ac99107e322eacb7",
+    "status": "ok",
+    "timestamp": 1798695947.6475775,
+    "width": 1920
+  },
+  "rejected_duplicate": {
+    "action_executed": false,
+    "code": "ELEMENT_AMBIGUOUS",
+    "request_id": "10ce9d53b4804589b48a25541c47ddc9",
+    "retryable": false,
+    "status": "error"
+  },
+  "button_clicks": 3
+}

@@ -1,6 +1,52 @@
 use anyhow::{Result, ensure};
 use serde::{Deserialize, Serialize};
 
+pub(crate) const MAX_NATIVE_TEXT: usize = 10_000;
+pub(crate) const MAX_CLIPBOARD_TEXT: usize = 32_768;
+pub(crate) const MAX_CLIPBOARD_BYTES: usize = 65_536;
+
+pub(crate) fn validate_type_payload(text: &str, via_clipboard: bool) -> Result<()> {
+    if via_clipboard {
+        ensure!(
+            text.chars().count() <= MAX_CLIPBOARD_TEXT && text.len() <= MAX_CLIPBOARD_BYTES,
+            "CLIPBOARD_TEXT_TOO_LARGE"
+        );
+    } else {
+        ensure!(text.chars().count() <= MAX_NATIVE_TEXT, "INVALID_TEXT");
+        ensure!(
+            text.chars().all(|c| u32::from(c) <= 0xffff),
+            "UNSUPPORTED_NON_BMP_TEXT"
+        );
+    }
+    Ok(())
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct Region {
+    pub x: u32,
+    pub y: u32,
+    pub width: u32,
+    pub height: u32,
+}
+
+impl Region {
+    pub fn validate(self, width: u32, height: u32) -> Result<()> {
+        ensure!(self.width > 0 && self.height > 0, "EMPTY_REGION");
+        ensure!(
+            self.x
+                .checked_add(self.width)
+                .is_some_and(|end| end <= width)
+                && self
+                    .y
+                    .checked_add(self.height)
+                    .is_some_and(|end| end <= height),
+            "REGION_OUT_OF_BOUNDS"
+        );
+        Ok(())
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Point {
@@ -19,10 +65,35 @@ pub enum Button {
 }
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
+pub(crate) enum KeyboardStep {
+    Keypress { keys: Vec<String> },
+    Wait { duration_ms: u64 },
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Action {
     Screenshot {},
+    Guide {
+        region: Option<Region>,
+    },
+    ObserveView {
+        view: crate::image_view::ViewRequest,
+    },
+    ObserveWindow {
+        window: crate::toplevel::FocusTarget,
+    },
+    ClickElement {
+        element_ref: String,
+    },
+    WaitFor {
+        condition: crate::condition::Condition,
+        timeout_ms: u64,
+    },
     WaitStable {
         frames: u8,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        region: Option<Region>,
     },
     Wait {
         #[serde(default = "default_wait_ms")]
@@ -63,6 +134,9 @@ pub enum Action {
     Keypress {
         keys: Vec<String>,
     },
+    KeySequence {
+        steps: Vec<KeyboardStep>,
+    },
     Type {
         text: String,
         #[serde(default)]
@@ -77,8 +151,59 @@ fn default_wait_ms() -> u64 {
 
 impl Action {
     pub fn validate(&self) -> Result<()> {
-        if let Self::WaitStable { frames } = self {
+        if let Self::KeySequence { steps } = self {
+            ensure!((1..=16).contains(&steps.len()), "INVALID_SEQUENCE_LENGTH");
+            let mut total_wait = 0;
+            for step in steps {
+                match step {
+                    KeyboardStep::Keypress { keys } => {
+                        crate::execute::sequence_chord(keys)?;
+                    }
+                    KeyboardStep::Wait { duration_ms } => {
+                        ensure!(*duration_ms <= 1000, "INVALID_SEQUENCE_WAIT");
+                        total_wait += duration_ms;
+                    }
+                }
+            }
+            ensure!(total_wait <= 5000, "INVALID_SEQUENCE_WAIT");
+        }
+        if let Self::Guide {
+            region: Some(region),
+        } = self
+        {
+            region.validate(u32::MAX, u32::MAX)?;
+        }
+        if let Self::ObserveView { view } = self {
+            view.validate()?;
+        }
+        if let Self::ObserveWindow { window } = self {
+            ensure!(
+                window.id > 0 && window.pid != Some(0),
+                "INVALID_TOPLEVEL_TARGET"
+            );
+        }
+        if let Self::ClickElement { element_ref } = self {
+            ensure!(
+                (1..=128).contains(&element_ref.len()),
+                "INVALID_ELEMENT_REFERENCE"
+            );
+        }
+        if let Self::WaitFor {
+            condition,
+            timeout_ms,
+        } = self
+        {
+            condition.validate()?;
+            ensure!(
+                (1..=30_000).contains(timeout_ms),
+                "INVALID_CONDITION_TIMEOUT"
+            );
+        }
+        if let Self::WaitStable { frames, region } = self {
             ensure!((2..=60).contains(frames), "INVALID_STABLE_FRAME_COUNT");
+            if let Some(region) = region {
+                region.validate(u32::MAX, u32::MAX)?;
+            }
         }
         if let Self::Wait { duration_ms } = self {
             ensure!(*duration_ms <= 30_000, "INVALID_WAIT_DURATION");
@@ -90,11 +215,7 @@ impl Action {
         } = self
         {
             ensure!(!shift_paste || *via_clipboard, "INVALID_PASTE_SHORTCUT");
-            ensure!(text.chars().count() <= 10_000, "INVALID_TEXT");
-            ensure!(
-                *via_clipboard || text.chars().all(|c| u32::from(c) <= 0xffff),
-                "UNSUPPORTED_NON_BMP_TEXT"
-            );
+            validate_type_payload(text, *via_clipboard)?;
         }
         if let Self::Drag { path, .. } = self {
             ensure!((2..=1000).contains(&path.len()), "INVALID_PATH");
@@ -104,6 +225,41 @@ impl Action {
         }
         Ok(())
     }
+    pub fn sends_input(&self) -> bool {
+        !matches!(
+            self,
+            Self::Screenshot {}
+                | Self::ObserveView { .. }
+                | Self::ObserveWindow { .. }
+                | Self::Guide { .. }
+                | Self::WaitFor { .. }
+                | Self::WaitStable { .. }
+                | Self::Wait { .. }
+        )
+    }
+
+    pub fn points(&self) -> Vec<Point> {
+        match self {
+            Self::Move { x, y, .. }
+            | Self::Click { x, y, .. }
+            | Self::DoubleClick { x, y, .. }
+            | Self::Scroll { x, y, .. } => vec![Point { x: *x, y: *y }],
+            Self::Drag { path, .. } => path.clone(),
+            _ => vec![],
+        }
+    }
+
+    pub fn has_points(&self) -> bool {
+        matches!(
+            self,
+            Self::Move { .. }
+                | Self::Click { .. }
+                | Self::DoubleClick { .. }
+                | Self::Drag { .. }
+                | Self::Scroll { .. }
+        )
+    }
+
     pub fn keys(&self) -> Option<&Vec<String>> {
         match self {
             Self::Move { keys, .. }

@@ -1,0 +1,110 @@
+{
+  "release_sha256": "588d8bd7fd138f0058f69f13fd0f22050bb9329cfe9c55d5970f026d436c858e",
+  "optional_plugin_sha256": "d00db1a8a4b122e2d320eee025ab28822107ce9913788e79028e2541f10c5556",
+  "rust_unit_tests_passed": 28,
+  "rust_fmt": "passed",
+  "rust_clippy_warnings_as_errors": "passed",
+  "legacy_worker_reply_regression": "fixed and retested",
+  "isolated_probes_passed": 21,
+  "startup_permission_checks": [
+    "GUIDANCE_REQUIRES_MANUAL_SELECTION",
+    "SCOPED_SESSION_REQUIRES_MANUAL_SELECTION"
+  ],
+  "release_benchmark_smoke": {
+    "samples_per_operation": 8,
+    "failures": 0,
+    "same_binary_as_release": true
+  },
+  "probes": {
+    "application-scope": {
+      "status": "passed",
+      "isolated_directory": "/tmp/wf-rust-isolated-twq8ndpe",
+      "repeated_after_legacy_worker_fix": true
+    },
+    "control-regressions": {
+      "status": "passed",
+      "isolated_directory": "/tmp/wf-control-regressions-so8wq8e5",
+      "repeated_after_legacy_worker_fix": true
+    },
+    "dual-output": {
+      "status": "passed",
+      "isolated_directory": "/tmp/wf-rust-isolated-hxvmdubk"
+    },
+    "guarded-input": {
+      "status": "passed",
+      "isolated_directory": "/tmp/wf-rust-isolated-e2x_dz1m",
+      "repeated_after_legacy_worker_fix": true
+    },
+    "headless-regressions": {
+      "status": "passed",
+      "isolated_directory": null
+    },
+    "image-retention": {
+      "status": "passed",
+      "isolated_directory": "/tmp/wf-rust-isolated-kjmkot7_"
+    },
+    "image-views": {
+      "status": "passed",
+      "isolated_directory": "/tmp/wf-rust-isolated-0vn2c319"
+    },
+    "long-text": {
+      "status": "passed",
+      "isolated_directory": "/tmp/wf-rust-isolated-nrp_gpmz"
+    },
+    "mcp-and-readiness": {
+      "status": "passed",
+      "isolated_directory": "/tmp/wf-rust-isolated-epccs4hx"
+    },
+    "pause-resume": {
+      "status": "passed",
+      "isolated_directory": "/tmp/wf-rust-isolated-ep2y15cn"
+    },
+    "real-overlay": {
+      "status": "passed",
+      "isolated_directory": "/tmp/wf-rust-isolated-o_7d9k82",
+      "repeated_after_legacy_worker_fix": true
+    },
+    "regional-stability": {
+      "status": "passed",
+      "isolated_directory": "/tmp/wf-rust-isolated-d8udt2o6"
+    },
+    "release-benchmark": {
+      "status": "passed",
+      "isolated_directory": "/tmp/wf-rust-isolated-aq7bewpc"
+    },
+    "scripted-tasks": {
+      "status": "passed",
+      "isolated_directory": "/tmp/wf-rust-isolated-zb8_1f93"
+    },
+    "selector-keyboard": {
+      "status": "passed",
+      "isolated_directory": null
+    },
+    "sequences": {
+      "status": "passed",
+      "isolated_directory": "/tmp/wf-rust-isolated-xtyv_ujy",
+      "repeated_after_legacy_worker_fix": true
+    },
+    "single-output": {
+      "status": "passed",
+      "isolated_directory": "/tmp/wf-rust-isolated-tnvpt6v3",
+      "repeated_after_legacy_worker_fix": true
+    },
+    "takeover-enabled": {
+      "status": "passed",
+      "isolated_directory": "/tmp/wf-rust-isolated-s2vxblhc"
+    },
+    "takeover-unavailable": {
+      "status": "passed",
+      "isolated_directory": "/tmp/wf-rust-isolated-7ezr574x"
+    },
+    "verified-elements": {
+      "status": "passed",
+      "isolated_directory": "/tmp/wf-rust-isolated-5d2c2snb"
+    },
+    "wait-conditions": {
+      "status": "passed",
+      "isolated_directory": "/tmp/wf-rust-isolated-8vr340ap"
+    }
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "rejected_focus": {
+    "action_executed": false,
+    "code": "TARGET_OUTSIDE_SCOPE",
+    "retryable": false,
+    "status": "error"
+  },
+  "rejected_pointer": {
+    "action_executed": false,
+    "code": "TARGET_OUTSIDE_SCOPE",
+    "request_id": "88fc64f25076478585fb544b67e0df18",
+    "retryable": false,
+    "status": "error"
+  },
+  "cross_window_drag": {
+    "action_executed": false,
+    "code": "SCOPE_POINTER_TARGET_UNVERIFIED",
+    "request_id": "582271e9a3ef450bb3ca761198bbcd24",
+    "retryable": false,
+    "status": "error"
+  },
+  "unverified_pointer": {
+    "action_executed": false,
+    "code": "SCOPE_POINTER_TARGET_UNVERIFIED",
+    "request_id": "52cb9057a10c4d8287034eb9edaff149",
+    "retryable": false,
+    "status": "error"
+  },
+  "rejected_keyboard": {
+    "action_executed": false,
+    "code": "SCOPE_INPUT_TARGET_CHANGED",
+    "request_id": "7b948432c43f471787249e0d6b9ead8a",
+    "retryable": false,
+    "status": "error"
+  },
+  "permitted_sequence": {
+    "action_executed": true,
+    "focused_target": {
+      "id": 5,
+      "pid": 669641
+    },
+    "height": 1080,
+    "layout_version": "6a818e018c7d6bcfcf23347aad4cdf613c162088b80ba0c9f323c2a57a713b20",
+    "observation_id": "o-797f03ec5cfa1a3c2a97e7324753e077",
+    "output": "HEADLESS-2",
+    "request_id": "a3eaf783f2024a9198248cc3cd829463",
+    "screenshot_path": "/tmp/wf-rust-isolated-twq8ndpe/wf-computer-b096a31ea8901052/o-797f03ec5cfa1a3c2a97e7324753e077.png",
+    "session_id": "s-fa37146a247a55f789bbd6ebdda03928",
+    "status": "ok",
+    "steps_completed": 1,
+    "timestamp": 1798699326.2972493,
+    "width": 1920
+  },
+  "verified_focus": {
+    "backend": "wayfire-ipc",
+    "focus_confirmed": true,
+    "focus_request_may_have_executed": true,
+    "focused_target": {
+      "id": 5,
+      "pid": 669641
+    },
+    "height": 1080,
+    "layout_version": "6a818e018c7d6bcfcf23347aad4cdf613c162088b80ba0c9f323c2a57a713b20",
+    "observation_id": "o-02b87d8741dbc26c8b8f7c989a6e5d33",
+    "output": "HEADLESS-2",
+    "screenshot_path": "/tmp/wf-rust-isolated-twq8ndpe/wf-computer-b096a31ea8901052/o-02b87d8741dbc26c8b8f7c989a6e5d33.png",
+    "sends_input": false,
+    "session_id": "s-fa37146a247a55f789bbd6ebdda03928",
+    "status": "focused",
+    "timestamp": 1798699326.9662309,
+    "toplevel": {
+      "activated": true,
+      "app_id": "desktop_fixture.py",
+      "base_geometry": {
+        "height": 452.0,
+        "width": 752.0,
+        "x": 74.0,
+        "y": 77.0
+      },
+      "focusable": true,
+      "fullscreen": false,
+      "geometry": {
+        "height": 400.0,
+        "width": 700.0,
+        "x": 100.0,
+        "y": 100.0
+      },
+      "id": 5,
+      "minimized": false,
+      "output_id": 1,
+      "output_name": "HEADLESS-2",
+      "pid": 669641,
+      "title": "Wayfire Computer Use Test 5b98a701b140ae61"
+    },
+    "width": 1920
+  },
+  "mcp_app_scope": {
+    "action_executed": true,
+    "focused_target": {
+      "id": 5,
+      "pid": 669641
+    },
+    "height": 1080,
+    "layout_version": "6a818e018c7d6bcfcf23347aad4cdf613c162088b80ba0c9f323c2a57a713b20",
+    "observation_id": "o-8d03ff0d18b0dbca4c0cc7259eb05722",
+    "output": "HEADLESS-2",
+    "request_id": "6bc5109b1a2c450397ab9026c29cb186",
+    "screenshot_path": "/tmp/wf-rust-isolated-twq8ndpe/wf-computer-b096a31ea8901052/o-8d03ff0d18b0dbca4c0cc7259eb05722.png",
+    "session_id": "s-f422a58d925d73024c1aa74cc1ba51e5",
+    "status": "ok",
+    "timestamp": 1798699330.6599205,
+    "width": 1920
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "before_type": {
+    "action_executed": false,
+    "code": "FOCUS_GUARD_TARGET_MISMATCH",
+    "request_id": "258efb9b38704841954220467463cb6a",
+    "retryable": false,
+    "status": "error"
+  },
+  "before_clipboard": {
+    "action_executed": false,
+    "code": "FOCUS_GUARD_TARGET_MISMATCH",
+    "request_id": "06faaf2ca1f6400191ba02da51a648be",
+    "retryable": false,
+    "status": "error"
+  },
+  "clipboard": "original clipboard",
+  "interrupted": {
+    "action_executed": true,
+    "code": "FOCUS_GUARD_TARGET_MISMATCH",
+    "request_id": "aeb5d427f72645659cd8d8f041300ccb",
+    "retryable": false,
+    "status": "error"
+  },
+  "primary_text": "GuardedA",
+  "secondary_text": "legacy",
+  "unavailable_accessibility": {
+    "action_executed": false,
+    "code": "ATSPI_BUS_UNAVAILABLE: org.freedesktop.DBus.Error.ServiceUnknown: The name org.a11y.Bus was not provided by any .service files",
+    "retryable": false,
+    "status": "error"
+  }
+}

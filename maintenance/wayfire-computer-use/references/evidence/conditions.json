@@ -1,0 +1,211 @@
+{
+  "transitions": {
+    "condition-text": {
+      "action_executed": false,
+      "condition": {
+        "kind": "text_visible",
+        "text": "Ready for export",
+        "window": {
+          "id": 5,
+          "pid": 628025
+        }
+      },
+      "focused_target": {
+        "id": 5,
+        "pid": 628025
+      },
+      "height": 1080,
+      "layout_version": "6a818e018c7d6bcfcf23347aad4cdf613c162088b80ba0c9f323c2a57a713b20",
+      "observation_id": "o-0285b15e22ecee9866786db70a0fdbcb",
+      "output": "HEADLESS-2",
+      "request_id": "d5aab71a59b940d9b857e903edd553b6",
+      "screenshot_path": "/tmp/wf-rust-isolated-9qx2h93l/wf-computer-b096a31ea8901052/o-0285b15e22ecee9866786db70a0fdbcb.png",
+      "sends_input": false,
+      "session_id": "s-fcd85c977d713c8a29b81c377a673f50",
+      "status": "ok",
+      "timestamp": 1798697042.18173,
+      "width": 1920
+    },
+    "condition-disappear": {
+      "action_executed": false,
+      "condition": {
+        "control": {
+          "name": "Temporary control",
+          "role": "button",
+          "window": {
+            "id": 5,
+            "pid": 628025
+          }
+        },
+        "kind": "control_disappeared"
+      },
+      "focused_target": {
+        "id": 5,
+        "pid": 628025
+      },
+      "height": 1080,
+      "layout_version": "6a818e018c7d6bcfcf23347aad4cdf613c162088b80ba0c9f323c2a57a713b20",
+      "observation_id": "o-5e676b8b36fa04ade005699d4b72783a",
+      "output": "HEADLESS-2",
+      "request_id": "8ec062e49f2d44d38abfe864fb1e5fc8",
+      "screenshot_path": "/tmp/wf-rust-isolated-9qx2h93l/wf-computer-b096a31ea8901052/o-5e676b8b36fa04ade005699d4b72783a.png",
+      "sends_input": false,
+      "session_id": "s-fcd85c977d713c8a29b81c377a673f50",
+      "status": "ok",
+      "timestamp": 1798697043.522971,
+      "width": 1920
+    },
+    "condition-select": {
+      "action_executed": false,
+      "condition": {
+        "control": {
+          "name": "Export choice",
+          "role": "list item",
+          "window": {
+            "id": 5,
+            "pid": 628025
+          }
+        },
+        "kind": "selected"
+      },
+      "focused_target": {
+        "id": 5,
+        "pid": 628025
+      },
+      "height": 1080,
+      "layout_version": "6a818e018c7d6bcfcf23347aad4cdf613c162088b80ba0c9f323c2a57a713b20",
+      "observation_id": "o-97805cfdcebd78c2cf77e37a752806af",
+      "output": "HEADLESS-2",
+      "request_id": "8978c8b4de3a41a88fe9d7a42df0508a",
+      "screenshot_path": "/tmp/wf-rust-isolated-9qx2h93l/wf-computer-b096a31ea8901052/o-97805cfdcebd78c2cf77e37a752806af.png",
+      "sends_input": false,
+      "session_id": "s-fcd85c977d713c8a29b81c377a673f50",
+      "status": "ok",
+      "timestamp": 1798697044.894889,
+      "width": 1920
+    },
+    "condition-value": {
+      "action_executed": false,
+      "condition": {
+        "control": {
+          "name": "Export level",
+          "role": "slider",
+          "window": {
+            "id": 5,
+            "pid": 628025
+          }
+        },
+        "kind": "value_changed"
+      },
+      "focused_target": {
+        "id": 5,
+        "pid": 628025
+      },
+      "height": 1080,
+      "layout_version": "6a818e018c7d6bcfcf23347aad4cdf613c162088b80ba0c9f323c2a57a713b20",
+      "observation_id": "o-c1f871f46b67d65923560652b5725ac8",
+      "output": "HEADLESS-2",
+      "request_id": "57a46ac9ac0a4735a7720ba2c2578c6f",
+      "screenshot_path": "/tmp/wf-rust-isolated-9qx2h93l/wf-computer-b096a31ea8901052/o-c1f871f46b67d65923560652b5725ac8.png",
+      "sends_input": false,
+      "session_id": "s-fcd85c977d713c8a29b81c377a673f50",
+      "status": "ok",
+      "timestamp": 1798697046.2604752,
+      "width": 1920
+    },
+    "region_changed": {
+      "action_executed": false,
+      "condition": {
+        "kind": "region_changed",
+        "region": {
+          "height": 350,
+          "width": 700,
+          "x": 100,
+          "y": 100
+        }
+      },
+      "focused_target": {
+        "id": 5,
+        "pid": 628025
+      },
+      "height": 1080,
+      "layout_version": "6a818e018c7d6bcfcf23347aad4cdf613c162088b80ba0c9f323c2a57a713b20",
+      "observation_id": "o-27a79db3b28c59589df9ec64d8036e11",
+      "output": "HEADLESS-2",
+      "request_id": "7fb680063e864ae688d365d631d14f47",
+      "screenshot_path": "/tmp/wf-rust-isolated-9qx2h93l/wf-computer-b096a31ea8901052/o-27a79db3b28c59589df9ec64d8036e11.png",
+      "sends_input": false,
+      "session_id": "s-fcd85c977d713c8a29b81c377a673f50",
+      "status": "ok",
+      "timestamp": 1798697047.120117,
+      "width": 1920
+    },
+    "window_closed": {
+      "action_executed": false,
+      "condition": {
+        "kind": "window_closed",
+        "window": {
+          "id": 11,
+          "pid": 628296
+        }
+      },
+      "focused_target": {
+        "id": 5,
+        "pid": 628025
+      },
+      "height": 1080,
+      "layout_version": "6a818e018c7d6bcfcf23347aad4cdf613c162088b80ba0c9f323c2a57a713b20",
+      "observation_id": "o-3221d7a34b7903eff09376c1a50741f1",
+      "output": "HEADLESS-2",
+      "request_id": "c0a134255ef54ce181f0476a4add1cd4",
+      "screenshot_path": "/tmp/wf-rust-isolated-9qx2h93l/wf-computer-b096a31ea8901052/o-3221d7a34b7903eff09376c1a50741f1.png",
+      "sends_input": false,
+      "session_id": "s-fcd85c977d713c8a29b81c377a673f50",
+      "status": "ok",
+      "timestamp": 1798697048.8157096,
+      "width": 1920
+    }
+  },
+  "timeout": {
+    "action_executed": false,
+    "code": "CONDITION_WAIT_TIMEOUT",
+    "request_id": "471e515b6dc045f9a8694e75b7a578b7",
+    "retryable": false,
+    "status": "error"
+  },
+  "cancelled": {
+    "action_executed": false,
+    "code": "ACTION_CANCELLED",
+    "request_id": "ea4447b14976422db8d2cb7071d3a1d0",
+    "retryable": false,
+    "status": "error",
+    "stop_reason": "normal"
+  },
+  "mcp_cropped_change": {
+    "action_executed": false,
+    "condition": {
+      "kind": "region_changed",
+      "region": {
+        "height": 175,
+        "width": 350,
+        "x": 0,
+        "y": 0
+      }
+    },
+    "focused_target": {
+      "id": 5,
+      "pid": 628025
+    },
+    "height": 1080,
+    "layout_version": "6a818e018c7d6bcfcf23347aad4cdf613c162088b80ba0c9f323c2a57a713b20",
+    "observation_id": "o-052c9cd87806590dc8767cf7dff7248d",
+    "output": "HEADLESS-2",
+    "request_id": "06a21bb307974410a4bfafc9a1095737",
+    "screenshot_path": "/tmp/wf-rust-isolated-9qx2h93l/wf-computer-b096a31ea8901052/o-052c9cd87806590dc8767cf7dff7248d.png",
+    "sends_input": false,
+    "session_id": "s-d0c7ceefaf0d58a24a7d3e247e973091",
+    "status": "ok",
+    "timestamp": 1798697051.918117,
+    "width": 1920
+  }
+}

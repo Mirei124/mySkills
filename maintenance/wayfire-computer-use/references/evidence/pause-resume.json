@@ -1,0 +1,93 @@
+{
+  "pause_seconds": 0.009931476000929251,
+  "paused": {
+    "observation_id": null,
+    "session_id": "s-12ac14bf313186bcee6a6a490440c7da",
+    "status": "paused"
+  },
+  "interrupted": {
+    "action_executed": true,
+    "code": "ACTION_PAUSED",
+    "request_id": "08cfa99d95274b2c98db547e16c6ba84",
+    "retryable": false,
+    "status": "error"
+  },
+  "partial_input": "A",
+  "paused_write": {
+    "action_executed": false,
+    "code": "SESSION_PAUSED",
+    "retryable": false,
+    "status": "error"
+  },
+  "wrong_session": {
+    "action_executed": false,
+    "code": "UNKNOWN_SESSION",
+    "retryable": false,
+    "status": "error"
+  },
+  "stale_observation": {
+    "action_executed": false,
+    "code": "STALE_OBSERVATION",
+    "recovery": [
+      [
+        "stop"
+      ],
+      [
+        "start",
+        "--output",
+        "<output>"
+      ],
+      [
+        "toplevel",
+        "list"
+      ],
+      [
+        "toplevel",
+        "focus",
+        "--id",
+        "<window-id>"
+      ],
+      [
+        "act",
+        "--latest"
+      ]
+    ],
+    "recovery_screenshot_action": {
+      "type": "screenshot"
+    },
+    "request_id": "2fde74d31c7046368dff8e13e6e6b12f",
+    "retryable": false,
+    "status": "error"
+  },
+  "resumed": {
+    "focused_target": {
+      "id": 5,
+      "pid": 616735
+    },
+    "height": 1080,
+    "layout_version": "6a818e018c7d6bcfcf23347aad4cdf613c162088b80ba0c9f323c2a57a713b20",
+    "observation_id": "o-04f88255030fe7d1e77b68c7c34d1b9a",
+    "output": "HEADLESS-2",
+    "screenshot_path": "/tmp/wf-rust-isolated-80qgb7hv/wf-computer-b096a31ea8901052/o-04f88255030fe7d1e77b68c7c34d1b9a.png",
+    "session_id": "s-12ac14bf313186bcee6a6a490440c7da",
+    "status": "ok",
+    "timestamp": 1798696347.8803778,
+    "width": 1920
+  },
+  "mcp_resumed": {
+    "focused_target": {
+      "id": 5,
+      "pid": 616735
+    },
+    "height": 1080,
+    "layout_version": "6a818e018c7d6bcfcf23347aad4cdf613c162088b80ba0c9f323c2a57a713b20",
+    "observation_id": "o-597bd9f5df58172a95449b16ce4322d6",
+    "output": "HEADLESS-2",
+    "screenshot_path": "/tmp/wf-rust-isolated-80qgb7hv/wf-computer-b096a31ea8901052/o-597bd9f5df58172a95449b16ce4322d6.png",
+    "session_id": "s-10413ffdc471ff918ed8d8141b5b3d56",
+    "status": "ok",
+    "timestamp": 1798696351.776132,
+    "width": 1920
+  },
+  "resumed_input": "Aok"
+}
